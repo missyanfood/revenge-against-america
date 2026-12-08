@@ -1,0 +1,455 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1386,
+      "survival_rate": 0.462,
+      "death_causes": {
+        "bankrupt": 856,
+        "arrested": 113,
+        "army_collapse": 311,
+        "liberal_collapse": 278,
+        "diplo_collapse": 50,
+        "people_collapse": 6
+      },
+      "median_death_turn": 55.0,
+      "card_rates": {
+        "lay_down": 0.7993,
+        "mediation": 0.776,
+        "ledger": 0.644
+      },
+      "card_rates_survivors": {
+        "lay_down": 1.0,
+        "mediation": 1.0,
+        "ledger": 0.956
+      },
+      "actions_in_survivors": [
+        "arms_cache",
+        "church",
+        "drill",
+        "evidence_prep",
+        "fortify_camp",
+        "latin",
+        "mobilize_havana",
+        "mobilize_oriente",
+        "negotiate",
+        "patrol",
+        "press",
+        "raid_supply",
+        "relief",
+        "sugar_trade",
+        "washington"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 146.8,
+      "survivor_total_max": 296,
+      "survivor_final_mean": {
+        "money": 18.0,
+        "people": 46.5,
+        "army": 51.7,
+        "diplo": 30.6
+      },
+      "rescue_rate": 0.4447,
+      "epilogue_grades": {
+        "到手又丢了": 175,
+        "留了个念想": 425,
+        "全身而退": 365,
+        "驱逐主力": 322,
+        "大仇得报": 99
+      }
+    },
+    {
+      "strategy": "flag_first",
+      "games": 3000,
+      "survived": 1493,
+      "survival_rate": 0.4977,
+      "death_causes": {
+        "bankrupt": 1019,
+        "liberal_collapse": 200,
+        "army_collapse": 190,
+        "arrested": 73,
+        "diplo_collapse": 25
+      },
+      "median_death_turn": 50,
+      "card_rates": {
+        "lay_down": 0.8347,
+        "mediation": 0.8123,
+        "ledger": 0.7177
+      },
+      "card_rates_survivors": {
+        "lay_down": 1.0,
+        "mediation": 1.0,
+        "ledger": 0.9859
+      },
+      "actions_in_survivors": [
+        "arms_cache",
+        "church",
+        "drill",
+        "evidence_prep",
+        "fortify_camp",
+        "latin",
+        "mobilize_havana",
+        "mobilize_oriente",
+        "negotiate",
+        "patrol",
+        "press",
+        "raid_supply",
+        "relief",
+        "sugar_trade",
+        "washington"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 160.5,
+      "survivor_total_max": 295,
+      "survivor_final_mean": {
+        "money": 19.2,
+        "people": 55.7,
+        "army": 52.0,
+        "diplo": 33.6
+      },
+      "rescue_rate": 0.46,
+      "epilogue_grades": {
+        "留了个念想": 513,
+        "全身而退": 344,
+        "到手又丢了": 146,
+        "驱逐主力": 374,
+        "大仇得报": 116
+      }
+    },
+    {
+      "strategy": "front_fortress",
+      "games": 3000,
+      "survived": 1209,
+      "survival_rate": 0.403,
+      "death_causes": {
+        "liberal_collapse": 428,
+        "arrested": 149,
+        "army_collapse": 588,
+        "people_collapse": 104,
+        "diplo_collapse": 172,
+        "bankrupt": 350
+      },
+      "median_death_turn": 69,
+      "card_rates": {
+        "lay_down": 0.7387,
+        "mediation": 0.7193,
+        "ledger": 0.0
+      },
+      "card_rates_survivors": {
+        "lay_down": 1.0,
+        "mediation": 1.0,
+        "ledger": 0.0
+      },
+      "actions_in_survivors": [
+        "arms_cache",
+        "church",
+        "drill",
+        "evidence_prep",
+        "fortify_camp",
+        "latin",
+        "mobilize_havana",
+        "mobilize_oriente",
+        "negotiate",
+        "patrol",
+        "press",
+        "raid_supply",
+        "relief",
+        "sugar_trade",
+        "washington"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 125.5,
+      "survivor_total_max": 266,
+      "survivor_final_mean": {
+        "money": 18.2,
+        "people": 35.8,
+        "army": 48.6,
+        "diplo": 22.9
+      },
+      "rescue_rate": 0.3,
+      "epilogue_grades": {
+        "大仇得报": 42,
+        "留了个念想": 355,
+        "全身而退": 381,
+        "驱逐主力": 157,
+        "到手又丢了": 274
+      }
+    },
+    {
+      "strategy": "trade_diplo",
+      "games": 3000,
+      "survived": 1399,
+      "survival_rate": 0.4663,
+      "death_causes": {
+        "arrested": 144,
+        "bankrupt": 161,
+        "army_collapse": 616,
+        "liberal_collapse": 452,
+        "diplo_collapse": 101,
+        "people_collapse": 127
+      },
+      "median_death_turn": 62,
+      "card_rates": {
+        "lay_down": 0.746,
+        "mediation": 0.736,
+        "ledger": 0.0
+      },
+      "card_rates_survivors": {
+        "lay_down": 1.0,
+        "mediation": 1.0,
+        "ledger": 0.0
+      },
+      "actions_in_survivors": [
+        "arms_cache",
+        "church",
+        "drill",
+        "evidence_prep",
+        "fortify_camp",
+        "latin",
+        "mobilize_havana",
+        "mobilize_oriente",
+        "negotiate",
+        "patrol",
+        "press",
+        "raid_supply",
+        "relief",
+        "sugar_trade",
+        "washington"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 130.3,
+      "survivor_total_max": 270,
+      "survivor_final_mean": {
+        "money": 19.8,
+        "people": 35.5,
+        "army": 49.1,
+        "diplo": 25.9
+      },
+      "rescue_rate": 0.197,
+      "epilogue_grades": {
+        "大仇得报": 55,
+        "全身而退": 434,
+        "留了个念想": 424,
+        "到手又丢了": 245,
+        "驱逐主力": 241
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1537,
+      "survival_rate": 0.5123,
+      "death_causes": {
+        "arrested": 116,
+        "diplo_collapse": 62,
+        "bankrupt": 618,
+        "liberal_collapse": 348,
+        "army_collapse": 319
+      },
+      "median_death_turn": 71,
+      "card_rates": {
+        "lay_down": 0.8457,
+        "mediation": 0.8287,
+        "ledger": 0.6873
+      },
+      "card_rates_survivors": {
+        "lay_down": 1.0,
+        "mediation": 1.0,
+        "ledger": 0.9453
+      },
+      "actions_in_survivors": [
+        "arms_cache",
+        "church",
+        "drill",
+        "evidence_prep",
+        "fortify_camp",
+        "latin",
+        "mobilize_havana",
+        "mobilize_oriente",
+        "negotiate",
+        "patrol",
+        "press",
+        "raid_supply",
+        "relief",
+        "sugar_trade",
+        "washington"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 147.9,
+      "survivor_total_max": 286,
+      "survivor_final_mean": {
+        "money": 19.7,
+        "people": 52.0,
+        "army": 47.0,
+        "diplo": 29.2
+      },
+      "rescue_rate": 0.323,
+      "epilogue_grades": {
+        "驱逐主力": 260,
+        "留了个念想": 536,
+        "全身而退": 524,
+        "到手又丢了": 168,
+        "大仇得报": 49
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 1068,
+      "survival_rate": 0.356,
+      "death_causes": {
+        "bankrupt": 1296,
+        "arrested": 83,
+        "army_collapse": 247,
+        "liberal_collapse": 141,
+        "diplo_collapse": 121,
+        "people_collapse": 44
+      },
+      "median_death_turn": 56.0,
+      "card_rates": {
+        "lay_down": 0.7457,
+        "mediation": 0.723,
+        "ledger": 0.0
+      },
+      "card_rates_survivors": {
+        "lay_down": 1.0,
+        "mediation": 1.0,
+        "ledger": 0.0
+      },
+      "actions_in_survivors": [
+        "arms_cache",
+        "church",
+        "drill",
+        "evidence_prep",
+        "fortify_camp",
+        "latin",
+        "mobilize_havana",
+        "mobilize_oriente",
+        "negotiate",
+        "patrol",
+        "press",
+        "raid_supply",
+        "relief",
+        "sugar_trade",
+        "washington"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 129.7,
+      "survivor_total_max": 262,
+      "survivor_final_mean": {
+        "money": 14.9,
+        "people": 37.9,
+        "army": 52.6,
+        "diplo": 24.3
+      },
+      "rescue_rate": 0.5857,
+      "epilogue_grades": {
+        "到手又丢了": 276,
+        "全身而退": 234,
+        "留了个念想": 324,
+        "驱逐主力": 181,
+        "大仇得报": 53
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "people_collapse": 15,
+        "bankrupt": 958,
+        "army_collapse": 1445,
+        "liberal_collapse": 423,
+        "arrested": 157,
+        "diplo_collapse": 2
+      },
+      "median_death_turn": 41.0,
+      "card_rates": {
+        "lay_down": 0.0,
+        "mediation": 0.0,
+        "ledger": 0.0
+      },
+      "card_rates_survivors": {
+        "lay_down": null,
+        "mediation": null,
+        "ledger": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.4817,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 2674,
+        "annexed": 325,
+        "army_collapse": 1
+      },
+      "median_death_turn": 5.0,
+      "card_rates": {
+        "lay_down": 0.1757,
+        "mediation": 0.0007,
+        "ledger": 0.0
+      },
+      "card_rates_survivors": {
+        "lay_down": null,
+        "mediation": null,
+        "ledger": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.8913,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "flag_first",
+      "front_fortress",
+      "trade_diplo",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 8092,
+    "survival_rate": 0.4496,
+    "card_rates": {
+      "lay_down": 0.785,
+      "mediation": 0.7659,
+      "ledger": 0.3415
+    },
+    "actions_in_survivors": [
+      "arms_cache",
+      "church",
+      "drill",
+      "evidence_prep",
+      "fortify_camp",
+      "latin",
+      "mobilize_havana",
+      "mobilize_oriente",
+      "negotiate",
+      "patrol",
+      "press",
+      "raid_supply",
+      "relief",
+      "sugar_trade",
+      "washington"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
