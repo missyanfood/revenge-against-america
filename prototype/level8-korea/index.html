@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向美国复仇 · 第8关 朝鲜 1950–1953 原型</title>
+<style>
+* { box-sizing: border-box;}
+html, body { margin: 0; padding: 0;}
+body {
+font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: #141a22; color: #e8e2d4; line-height: 1.5;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 12px;}
+h1 { font-size: 20px; margin: 4px 0 2px;}
+.sub { color: #a9b2c0; font-size: 13px; margin-bottom: 10px;}
+.hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px;}
+.res { background: #1e2733; border: 1px solid #334154; border-radius: 10px; padding: 8px; min-width: 0;}
+.res.label { font-size: 12px; color: #a9b2c0;}
+.res.val { font-size: 22px; font-weight: 700;}
+.bar { height: 6px; background: #0d1117; border-radius: 3px; overflow: hidden;}
+.bar > div { height: 100%; background: #c9a227;}
+.res.low.val { color: #ff7b72;}
+.meta { background: #1e2733; border: 1px solid #334154; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; overflow-wrap: anywhere;}
+.panel { background: #1a222d; border: 1px solid #2c3949; border-radius: 12px; padding: 10px; margin-bottom: 10px;}
+.panel h2 { font-size: 15px; margin: 0 0 8px;}
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;}
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid #3d4f66; background: #232f3f; color: #e8e2d4; padding: 9px 10px; text-align: left; overflow-wrap: anywhere;}
+button:hover { border-color: #c9a227;}
+button.selected { background: #4a3d14; border-color: #c9a227;}
+button:disabled { opacity:.45; cursor: not-allowed;}
+button.fx { display: block; font-size: 12px; color: #a9b2c0; margin-top: 2px;}
+.card { width: 100%; margin-bottom: 8px;}
+.card.ready { border-color: #7ee787; background: #17301f;}
+.big { width: 100%; text-align: center; font-size: 17px; font-weight: 700; background: #7a1f1f; border-color: #b23a3a; padding: 13px;}
+.big:disabled { background: #3a3f47; border-color: #555;}
+.log { font-size: 13px; max-height: 220px; overflow-y: auto; overflow-wrap: anywhere;}
+.log div { padding: 3px 0; border-bottom: 1px solid #26313f;}
+.choice { border-color: #c9a227; background: #2c2510;}
+.end { font-size: 16px;}
+.small { font-size: 12px; color: #a9b2c0;}
+@media (max-width: 430px) {
+.hud { grid-template-columns: repeat(2, minmax(0, 1fr));}
+.actions { grid-template-columns: minmax(0, 1fr);}
+h1 { font-size: 18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>向美国复仇 · 第 8 关：朝鲜 1950–1953</h1>
+<div class="sub">困难难度 · 113 回合（10 天/回合）+ 复仇尾声。你是进攻方，军事开局 55 全游戏最高：活过仁川登陆与长津湖，活到 1953 年 7 月 27 日停战，平壤与统治者 intact。</div>
+<div id="app"></div>
+</div>
+
+<script>
+"use strict";
+/* ===== 规则引擎（与 simulator/level8/sim.py 同一套数值） ===== */
+var NUM_TURNS = 113;
+var TECH_NAMES = ["T-34 坦克", "米格-15", "空防体系"];
+var ACTIONS = {
+internal: [
+{id:"tax", name:"战时征粮与税收", fx:[7,-2,0,0]},
+{id:"relief", name:"后方赈济与重建", fx:[-6,7,0,0]},
+{id:"mobilize_north", name:"动员北方各道", fx:[-3,-1,4,0]},
+{id:"mobilize_south", name:"动员南方游击区", fx:[-4,1,3,0]},
+{id:"industry", name:"战时工业与矿产", fx:[6,0,0,-1], note:"T9 轰炸工业区后金钱只 +3"}
+],
+military: [
+{id:"drill", name:"整训人民军", fx:[-3,0,4,0]},
+{id:"fortify", name:"加固正面防线", fx:[-6,1,2,0], note:"正面防线 +1（上限 5）"},
+{id:"raid_supply", name:"袭扰美军补给线", fx:[3,-1,2,-2], note:"25% 被伏击军事 −5"},
+{id:"ambush_prep", name:"山地伏击与藏粮", fx:[-5,0,1,0], note:"无即时回报。北方的群山里，有些湖面冬天会结冰……"},
+{id:"upgrade", name:"军事升级（科技树）", fx:[-6,0,4,0], note:"科技树：T-34 坦克→米格-15→空防体系，每级战役有效军事 +2"}
+],
+diplo: [
+{id:"china", name:"联络中国", fx:[-3,0,1,3]},
+{id:"soviet", name:"争取苏联援助", fx:[-3,0,1,3]},
+{id:"negotiate", name:"停战谈判试探", fx:[2,-1,0,3], note:"20% 谈崩外交 −4"},
+{id:"un", name:"联合国舆论战", fx:[-3,1,0,2]},
+{id:"intel", name:"情报网", fx:[-3,0,1,2]}
+]
+};
+var CAT_NAMES = {internal:"内政", military:"军事", diplo:"外交"};
+var RES_NAMES = ["金钱","民心","军事","外交"];
+var SHOCKS = [
+[0.15, "补给短缺", [-5,0,0,0]],
+[0.25, "营地疫病", [0,-4,-3,0]],
+[0.32, "丰收", [5,2,0,0]],
+[0.39, "志愿者来投", [0,1,3,0]],
+[0.47, "士兵逃亡", [0,-2,-4,0]]
+];
+var ACTION_BY_ID = {}, ACTION_CATEGORY = {};
+Object.keys(ACTIONS).forEach(function (cat) {
+ACTIONS[cat].forEach(function (a) { ACTION_BY_ID[a.id] = a; ACTION_CATEGORY[a.id] = cat; });
+});
+
+function turnDate(turn) {
+var d = new Date(Date.UTC(1950, 5, 24));
+d.setUTCDate(d.getUTCDate() + (turn - 1) * 10);
+return d;
+}
+function dateStr(turn) {
+var d = turnDate(turn);
+return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2)
++ "-" + ("0" + d.getUTCDate()).slice(-2);
+}
+function isWinter(turn) {
+var m = turnDate(turn).getUTCMonth() + 1;
+return m === 12 || m === 1 || m === 2;
+}
+function upkeep(turn) {
+if (turn >= 39) return [-5,0,-2,-1];
+if (isWinter(turn)) return [-4,-1,-2,-1];
+return [-4,-1,-2,-1];
+}
+
+function freshState() {
+return {
+turn: 1, money: 40, people: 55, army: 55, diplo: 45,
+front: 2, tech: 0,
+mobilizedNorth: false, mobilizedSouth: false, refusedPeace: false,
+chinaContacts: 0, ambushPrep: 0,
+cards: {guerrilla: false, cpv: false, chosin: false},
+captured: false, rescueUsed: false,
+alive: true, deathTurn: null, deathCause: null,
+phase: "main", epilogueStep: 0, epilogueChoice: null,
+epilogueGrade: null, epilogueScore: 0,
+log: ["1950 年 6 月 24 日：战争爆发前夜。你是进攻方，人民军军事 55——活过原本的命运，活到 1953 年停战。"]
+};
+}
+function apply(s, fx) { s.money += fx[0]; s.people += fx[1]; s.army += fx[2]; s.diplo += fx[3]; }
+function clamp(s) {
+s.money = Math.min(100, s.money); s.people = Math.min(100, s.people);
+s.army = Math.min(100, s.army); s.diplo = Math.min(100, s.diplo);
+}
+function totalScore(s) { return s.money + s.people + s.army + s.diplo; }
+function effectiveArmy(s) { return s.army + s.tech * 2; }
+function gradeOf(s) {
+var total = totalScore(s), g;
+if (total >= 288) g = 2; else if (total >= 237) g = 1; else g = 0;
+if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) g = Math.max(0, g - 1);
+return ["根基不稳", "勉强稳住", "根基已固"][g];
+}
+
+function cardReady(s, card) {
+if (s.cards[card]) return false;
+if (card === "guerrilla")
+return s.mobilizedNorth && s.mobilizedSouth && s.people >= 50 && s.refusedPeace;
+if (card === "cpv")
+return s.cards.guerrilla && s.chinaContacts >= 2 && s.money >= 20 && s.people >= 50;
+if (card === "chosin")
+return s.cards.cpv && s.ambushPrep >= 3 && s.front <= 3
+&& s.turn <= 16 && !s.captured;
+return false;
+}
+function playCard(s, card) {
+if (!cardReady(s, card)) return false;
+s.cards[card] = true;
+if (card === "guerrilla") { apply(s, [0,8,8,0]); s.log.unshift("打出「后方游击战」：美军补给线受威胁、军事压力减轻，民心 +8、军事 +8。此后每 4 回合可能有新游击队加入。"); }
+if (card === "cpv") { apply(s, [-18,0,25,2]); s.log.unshift("打出「中国人民志愿军」：给养金钱 −18，军事 +25、外交 +2。代价是依赖中国——此后每 6 回合给养支出金钱 −2、军事 +2。"); }
+if (card === "chosin") { apply(s, [0,5,5,0]); s.log.unshift("打出隐藏牌「长津湖陷阱」：山地伏击与给养就位，民心 +5、军事 +5。美军进山，就是陷阱。"); }
+clamp(s);
+return true;
+}
+
+function die(s, cause) { s.alive = false; s.deathTurn = s.turn; s.deathCause = cause; }
+function battle(s, needGood, needOk, goodFx, okFx, badFx, capitalFloor) {
+var eff = effectiveArmy(s);
+if (capitalFloor != null && eff < capitalFloor) {
+s.captured = true; die(s, "government_collapse"); return "capital";
+}
+if (eff >= needGood) { apply(s, goodFx); return "good"; }
+if (eff >= needOk) {
+var fx = okFx.slice();
+if (s.cards.guerrilla || s.cards.cpv) fx[2] += 2;
+apply(s, fx); return "ok";
+}
+apply(s, badFx); return "bad";
+}
+
+function runEvent(s, choiceRefuse) {
+var t = s.turn, r;
+if (t === 1) {
+r = battle(s, 56, 46, [0,4,-3,0], [0,-2,-6,0], [0,-6,-9,0]);
+s.log.unshift("战争爆发，南下进攻：" + ({good:"势如破竹，民心 +4。", ok:"苦战推进，民心 −2、军事 −6。", bad:"攻势受挫，民心 −6、军事 −9。"}[r]));
+return "invasion_" + r;
+}
+if (t === 3) {
+if (choiceRefuse) {
+s.refusedPeace = true; apply(s, [0,3,0,-2]);
+s.log.unshift("你拒绝了美国的停火撤军/投降和约提议：民心 +3、外交 −2。");
+return "refuse_peace";
+}
+die(s, "surrendered"); return "surrendered";
+}
+if (t === 5) {
+r = battle(s, 60, 48, [0,4,-4,0], [0,-2,-7,0], [0,-6,-10,0]);
+s.log.unshift("釜山包围圈拉锯：" + ({good:"压得住，民心 +4。", ok:"苦战，民心 −2、军事 −7。", bad:"被反推，民心 −6、军事 −10。"}[r]));
+return "pusan_" + r;
+}
+if (t === 9) {
+r = battle(s, 62, 50, [0,3,-5,0], [0,-3,-8,0], [0,-7,-11,0]);
+s.log.unshift("仁川登陆，后方被切断：" + ({good:"有序后撤，民心 +3。", ok:"苦战后撤，民心 −3、军事 −8。", bad:"大溃退，民心 −7、军事 −11。"}[r]));
+return "incheon_" + r;
+}
+if (t === 12) {
+if (effectiveArmy(s) < 20) { s.captured = true; die(s, "government_collapse"); return "pyongyang_collapse"; }
+var score = effectiveArmy(s) + s.front * 8;
+if (s.front >= 4 && effectiveArmy(s) >= 58) {
+apply(s, [0,5,-5,0]);
+s.log.unshift("平壤保卫战：首都守住了，民心 +5、军事 −5。");
+return "pyongyang_held";
+}
+if (score >= 92) {
+apply(s, [0,2,-8,0]); s.front = Math.max(0, s.front - 1);
+s.log.unshift("平壤保卫战：惨胜，防线破损，民心 +2、军事 −8。");
+return "pyongyang_costly";
+}
+apply(s, [0,-7,-9,0]); s.front = Math.max(0, s.front - 1);
+s.log.unshift("平壤陷落，政府北撤：民心 −7、军事 −9。共和国还在，但首都没了。");
+return "pyongyang_falls";
+}
+if (t === 14) {
+if (s.cards.cpv) { apply(s, [0,4,-3,0]); s.log.unshift("云山战役：志愿军首战告捷，民心 +4、军事 −3。"); return "unsan_cpv"; }
+r = battle(s, 56, 46, [0,3,-4,0], [0,-3,-7,0], [0,-7,-10,0]);
+s.log.unshift("云山战役：" + ({good:"守住了，民心 +3。", ok:"苦战，民心 −3、军事 −7。", bad:"被打散，民心 −7、军事 −10。"}[r]));
+return "unsan_" + r;
+}
+if (t === 16) {
+if (s.cards.chosin) {
+if (effectiveArmy(s) < 20) { s.captured = true; die(s, "government_collapse"); return "collapse"; }
+apply(s, [6,8,-4,5]);
+s.log.unshift("长津湖：美军进山变陷阱！伏击 + 严寒 + 切断给养，美军损失惨重被迫谈判：金钱 +6、民心 +8、军事 −4、外交 +5。");
+return "chosin_trap";
+}
+var sc = effectiveArmy(s) + s.front * 8;
+if (s.front >= 4 && effectiveArmy(s) >= 60) {
+apply(s, [0,5,-5,0]);
+s.log.unshift("长津湖：正面防线顶住了，民心 +5、军事 −5。");
+return "chosin_held";
+}
+if (sc >= 100) {
+apply(s, [0,3,-8,0]); s.front = Math.max(0, s.front - 1);
+s.log.unshift("长津湖：惨胜后撤，民心 +3、军事 −8。");
+return "chosin_costly";
+}
+apply(s, [0,-8,-10,0]); s.front = Math.max(0, s.front - 1);
+s.log.unshift("长津湖溃败，仓皇北逃：民心 −8、军事 −10。");
+return "chosin_rout";
+}
+if (t === 20) {
+r = battle(s, 58, 48, [0,4,-4,0], [0,-2,-7,0], [0,-6,-10,0], 24);
+s.log.unshift("汉城争夺：" + ({good:"占上风，民心 +4。", ok:"苦战，民心 −2、军事 −7。", bad:"被迫后撤，民心 −6、军事 −10。", capital:"政府崩溃。"}[r]));
+return "seoul_" + r;
+}
+if (t === 30) { apply(s, [0,3,0,3]); s.log.unshift("麦克阿瑟被解职：民心 +3、外交 +3。"); return "macarthur_fired"; }
+if (t === 39) {
+if (s.diplo >= 50) { apply(s, [3,2,0,2]); s.log.unshift("停战谈判开启，谈判桌占上风：金钱 +3、民心 +2、外交 +2。"); return "talks_good"; }
+apply(s, [0,-2,0,-3]); s.log.unshift("停战谈判开启，被施压：民心 −2、外交 −3。"); return "talks_hard";
+}
+if (t === 55) {
+r = battle(s, 56, 46, [0,3,-4,0], [0,-3,-7,0], [0,-6,-10,0], 26);
+s.log.unshift("上甘岭式阵地拉锯：" + ({good:"守住了，民心 +3。", ok:"苦战，民心 −3、军事 −7。", bad:"阵地失守，民心 −6、军事 −10。", capital:"政府崩溃。"}[r]));
+return "triangle_" + r;
+}
+if (t === 70) {
+if (s.diplo >= 55) { apply(s, [0,3,0,3]); s.log.unshift("细菌战指控引发国际声援：民心 +3、外交 +3。"); return "germ_war_good"; }
+apply(s, [0,-3,0,-3]); s.log.unshift("国际舆论不利：民心 −3、外交 −3。"); return "germ_war_bad";
+}
+if (t === 85) {
+if (s.people >= 50) { apply(s, [0,3,0,2]); s.log.unshift("战俘问题僵局中民心稳固：民心 +3、外交 +2。"); return "pow_good"; }
+apply(s, [0,-4,0,-2]); s.log.unshift("战俘问题动摇民心：民心 −4、外交 −2。"); return "pow_bad";
+}
+if (t === 100) {
+r = battle(s, 56, 46, [0,3,-3,0], [0,-3,-6,0], [0,-6,-9,0], 28);
+s.log.unshift("李承晚释放战俘，谈判破裂危机：" + ({good:"顶住了，民心 +3。", ok:"苦战，民心 −3、军事 −6。", bad:"被迫让步，民心 −6、军事 −9。", capital:"政府崩溃。"}[r]));
+return "rhee_" + r;
+}
+if (t === 108) {
+r = battle(s, 56, 46, [0,4,-4,0], [0,-2,-7,0], [0,-6,-10,0], 28);
+s.log.unshift("金城战役，最后攻势：" + ({good:"大胜，民心 +4。", ok:"苦战，民心 −2、军事 −7。", bad:"被迫后撤，民心 −6、军事 −10。", capital:"政府崩溃。"}[r]));
+return "kumsong_" + r;
+}
+return null;
+}
+
+function checkFail(s) {
+if (!s.alive) return;
+var moneyDead = s.money < 0, peopleDead = s.people <= 0;
+if ((moneyDead || peopleDead) && !s.rescueUsed && s.turn < NUM_TURNS) {
+s.rescueUsed = true;
+if (moneyDead && peopleDead) { s.money = 0; s.people = 1; }
+else if (moneyDead) { s.money = 0; s.people = Math.max(1, s.people - 2); }
+else { s.people = 1; s.money = Math.max(0, s.money - 2); }
+s.log.unshift("绝境求生：向中苏紧急求援、变卖储备，勉强撑过这一关。（一局一次）");
+moneyDead = s.money < 0; peopleDead = s.people <= 0;
+}
+if (moneyDead) die(s, "bankrupt");
+else if (peopleDead) die(s, "people_collapse");
+else if (s.army < 0) die(s, "army_collapse");
+else if (s.diplo < 0) die(s, "diplo_collapse");
+}
+
+function playTurn(s, picks, choiceRefuse, rng) {
+rng = rng || Math.random;
+["internal", "military", "diplo"].forEach(function (cat) {
+var aid = picks[cat];
+if (ACTION_CATEGORY[aid] !== cat) throw new Error("turn " + s.turn + ": " + aid + " is not a " + cat + " action");
+var fx = ACTION_BY_ID[aid].fx.slice();
+if (aid === "industry" && s.turn >= 9) fx[0] = 3;
+if (aid === "upgrade" && s.tech >= 3) fx = [-3,0,3,0];
+apply(s, fx);
+if (aid === "mobilize_north") s.mobilizedNorth = true;
+else if (aid === "mobilize_south") s.mobilizedSouth = true;
+else if (aid === "fortify") s.front = Math.min(5, s.front + 1);
+else if (aid === "ambush_prep") s.ambushPrep += 1;
+else if (aid === "upgrade") {
+if (s.tech < 3) {
+s.tech += 1;
+s.log.unshift("科技树解锁：" + TECH_NAMES[s.tech - 1] + "（科技 " + s.tech + "/3，战役有效军事 +" + s.tech * 2 + "）");
+}
+}
+else if (aid === "china") s.chinaContacts += 1;
+else if (aid === "raid_supply") {
+if (rng() < 0.25) { apply(s, [0,0,-5,0]); s.log.unshift("袭扰队被美军伏击：军事 −5。"); }
+else if (s.cards.guerrilla) apply(s, [2,0,0,0]);
+} else if (aid === "negotiate") {
+if (rng() < 0.20) { apply(s, [0,0,0,-4]); s.log.unshift("谈判谈崩：外交 −4。"); }
+}
+});
+if (s.cards.guerrilla && s.turn % 4 === 0 && rng() < 0.7) apply(s, [0,1,2,0]);
+if (s.cards.cpv && s.turn % 6 === 0) apply(s, [-2,0,2,0]);
+apply(s, upkeep(s.turn));
+var roll = rng();
+for (var i = 0; i < SHOCKS.length; i++) {
+if (roll < SHOCKS[i][0]) {
+apply(s, SHOCKS[i][2]);
+s.log.unshift(SHOCKS[i][1] + "：" + fxText(SHOCKS[i][2]));
+break;
+}
+}
+runEvent(s, choiceRefuse);
+checkFail(s);
+clamp(s);
+if (s.alive) {
+s.turn += 1;
+if (s.turn > NUM_TURNS) s.phase = "epilogue";
+}
+}
+
+function epilogue(s, choice) {
+if (choice === "consolidate") return ["全身而退", 0];
+var scale = s.army >= 75 ? 3 : (s.army >= 55 ? 2 : (s.army >= 35 ? 1 : 0));
+if (scale === 0) return ["空手而归", 0];
+var kept;
+if (s.diplo >= 32) kept = scale;
+else if (s.diplo >= 20) kept = Math.max(1, scale - 1);
+else return ["到手又丢了", 0];
+return [{3:"大仇得报", 2:"收复主力", 1:"留了个念想"}[kept], kept * 5];
+}
+
+function fxText(fx) {
+var parts = [];
+fx.forEach(function (v, i) { if (v !== 0) parts.push(RES_NAMES[i] + " " + (v > 0 ? "+" : "") + v); });
+return parts.join(" · ") || "无变化";
+}
+
+/* ===== 界面 ===== */
+var state = freshState();
+var picks = {internal: null, military: null, diplo: null};
+var choiceRefuse = true;
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function techPanel(s) {
+var html = '<div class="panel"><h2>科技树（军事升级依次解锁，每级战役有效军事 +2）</h2>';
+TECH_NAMES.forEach(function (name, i) {
+var done = s.tech > i, next = s.tech === i;
+html += '<button class="card' + (done ? " ready" : "") + '" disabled>'
++ (done ? "✓ 已解锁：" : (next ? "○ 下一个：" : "· 未解锁：")) + esc(name)
++ '<span class="fx">' + ["装甲突击：有效军事 +2", "米格走廊：有效军事 +2", "高炮与雷达网：有效军事 +2"][i] + "</span></button>";
+});
+return html + "</div>";
+}
+
+function cardPanel(s) {
+var defs = [
+{id: "guerrilla", name: "后方游击战（希望牌）",
+req: "前提：动员北方各道 + 动员南方游击区各一次、民心 ≥50、拒绝美国投降/和约提议",
+fx: "效果：美军补给线受威胁、军事压力减轻，民心 +8、军事 +8；此后可能有新游击队加入"},
+{id: "cpv", name: "中国人民志愿军",
+req: "前提：已有后方游击战、联络中国 ≥2 次、金钱 ≥20（给养）、民心 ≥50",
+fx: "效果：金钱 −18、军事 +25、外交 +2；代价是依赖中国，每 6 回合给养支出"},
+{id: "chosin", name: "？？？（隐藏牌）",
+req: "线索藏在某个军事行动的说明里。",
+fx: ""}
+];
+var html = '<div class="panel"><h2>卡牌（不占行动点）</h2>';
+defs.forEach(function (d) {
+var played = s.cards[d.id], ready = cardReady(s, d.id);
+var name = d.name, req = d.req, fx = d.fx;
+if (d.id === "chosin" && (ready || played)) {
+name = "长津湖陷阱（隐藏牌）";
+req = "前提：已有志愿军、山地伏击与藏粮 ≥3 次、正面防线 ≤3（不死守正面）、T16 长津湖结算前打出";
+fx = "效果：民心 +5、军事 +5；T16 美军进山变陷阱，损失惨重被迫谈判";
+}
+html += '<button class="card' + (ready ? " ready" : "") + '" data-card="' + d.id + '"'
++ (ready ? "" : " disabled") + '>'
++ (played ? "✓ 已打出：" : "") + esc(name)
++ '<span class="fx">' + esc(req) + (fx ? "<br>" + esc(fx) : "") + "</span></button>";
+});
+return html + "</div>";
+}
+
+function render() {
+var s = state, html = "";
+var res = [s.money, s.people, s.army, s.diplo];
+html += '<div class="hud">';
+res.forEach(function (v, i) {
+html += '<div class="res' + (v < 20 ? " low" : "") + '"><div class="label">'
++ RES_NAMES[i] + '</div><div class="val">' + v + '</div>'
++ '<div class="bar"><div style="width:' + Math.max(0, Math.min(100, v)) + '%"></div></div></div>';
+});
+html += "</div>";
+
+var causes = {
+bankrupt: "国库破产，战争机器停转", people_collapse: "民心崩溃，统治者被推翻",
+army_collapse: "人民军瓦解，国家被占领", diplo_collapse: "外交孤立，中苏援助断绝",
+government_collapse: "政府崩溃，平壤陷落", surrendered: "你接受了美国和约，共和国不复存在"
+};
+
+if (!s.alive) {
+html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>"
++ "<p>" + (causes[s.deathCause] || s.deathCause) + "。</p>"
++ "<p>终局四项：" + s.money + " / " + s.people + " / " + s.army
++ " / " + s.diplo + "，合计 " + totalScore(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button></div>';
+} else if (s.phase === "epilogue") {
+html += '<div class="meta">主线通关：1953 年 7 月 27 日停战协定签署，平壤与统治者 intact。合计 '
++ totalScore(s) + " 分，评级 " + gradeOf(s)
++ "（评级线 288 / 237，短板只降一档）</div>";
+if (s.epilogueStep === 0) {
+html += '<div class="panel"><h2>复仇尾声 T114：收复汉城</h2>'
++ "<p>这是通关后的复仇尾声（T114–T117，在停战之后），一次决断，不做第二段完整战役。"
++ "军事定收复规模（≥75 全部收复、≥55 收复主力、≥35 小胜），"
++ "外交定能不能保住成果（≥32 全留、≥20 少留一档、&lt;20 到手又丢）。</p>"
++ '<button class="card" data-epi="retake">收复汉城，复仇</button>'
++ '<button class="card" data-epi="consolidate">巩固停战，全身而退'
++ '<span class="fx">尾声评级单独记「全身而退」</span></button></div>';
+} else {
+var steps = [
+"T115：炮火准备，装甲集群越过三八线。",
+"T116：米格走廊上空争夺制空权。",
+"T117：汉城街头与谈判桌同时摊牌。"
+];
+html += '<div class="panel"><h2>复仇尾声</h2><p>' + steps[s.epilogueStep - 1] + "</p>";
+if (s.epilogueStep < 3) {
+html += '<button class="big" id="epiNext">继续</button>';
+} else {
+html += "<p>尾声评级：" + s.epilogueGrade + "，尾声分 " + s.epilogueScore
++ "（不计入主线评级）。主线合计 " + totalScore(s) + "，评级 " + gradeOf(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button>';
+}
+html += "</div>";
+}
+} else {
+html += '<div class="meta">第 ' + s.turn + " / " + NUM_TURNS + " 回合 · " + dateStr(s.turn)
++ " · 正面防线 " + s.front + "/5 · 山地伏击准备 " + s.ambushPrep + " 次"
++ " · 科技 " + s.tech + "/3（有效军事 " + effectiveArmy(s) + "）"
++ " · 联络中国 " + s.chinaContacts + " 次"
++ (s.rescueUsed ? " · 绝境求生已用" : " · 绝境求生可用一次")
++ "<br>每回合内政 + 军事 + 外交各选 1 个。战争消耗：" + fxText(upkeep(s.turn)) + "。</div>";
+if (s.turn === 3) {
+html += '<div class="panel choice"><h2>美国的提议</h2>'
++ "<p>美方提出：停火撤军、接受投降和约。</p>"
++ '<button class="card' + (choiceRefuse ? " selected" : "") + '" data-choice="refuse">拒绝：战争继续<span class="fx">民心 +3、外交 −2（后方游击战牌的前提）</span></button>'
++ '<button class="card' + (!choiceRefuse ? " selected" : "") + '" data-choice="accept">接受：投降和约<span class="fx">直接输掉这一关</span></button></div>';
+}
+html += cardPanel(s);
+html += techPanel(s);
+Object.keys(ACTIONS).forEach(function (cat) {
+html += '<div class="panel"><h2>' + CAT_NAMES[cat] + "（选 1）</h2>"
++ '<div class="actions">';
+ACTIONS[cat].forEach(function (a) {
+var name = a.name;
+if (a.id === "upgrade") {
+name = s.tech < 3 ? "军事升级：" + TECH_NAMES[s.tech] : "军事升级（科技已满级）";
+}
+html += '<button data-cat="' + cat + '" data-action="' + a.id + '"'
++ (picks[cat] === a.id ? ' class="selected"' : "") + ">"
++ esc(name) + '<span class="fx">' + fxText(a.fx)
++ (a.note ? "<br>" + esc(a.note) : "") + "</span></button>";
+});
+html += "</div></div>";
+});
+var ready = picks.internal && picks.military && picks.diplo;
+html += '<button class="big" id="endTurn"' + (ready ? "" : " disabled")
++ ">结束第 " + s.turn + " 回合</button>"
++ '<div class="small" style="margin:6px 0 10px">输：金钱 &lt;0、民心 ≤0、军事 &lt;0、外交 &lt;0、政府崩溃。绝境求生一局一次（T113 禁用），只救金钱/民心崩盘。</div>';
+}
+
+html += '<div class="panel"><h2>战报</h2><div class="log">'
++ s.log.map(function (line) { return "<div>" + esc(line) + "</div>"; }).join("")
++ "</div></div>";
+document.getElementById("app").innerHTML = html;
+bind();
+}
+
+function bind() {
+var app = document.getElementById("app");
+app.querySelectorAll("[data-action]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+picks[btn.getAttribute("data-cat")] = btn.getAttribute("data-action");
+render();
+});
+});
+app.querySelectorAll("[data-card]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+playCard(state, btn.getAttribute("data-card"));
+render();
+});
+});
+app.querySelectorAll("[data-choice]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+choiceRefuse = btn.getAttribute("data-choice") === "refuse";
+render();
+});
+});
+var end = document.getElementById("endTurn");
+if (end) end.addEventListener("click", function () {
+playTurn(state, picks, choiceRefuse);
+picks = {internal: null, military: null, diplo: null};
+render();
+window.scrollTo(0, 0);
+});
+var restart = document.getElementById("restart");
+if (restart) restart.addEventListener("click", function () {
+state = freshState();
+picks = {internal: null, military: null, diplo: null};
+choiceRefuse = true;
+render();
+window.scrollTo(0, 0);
+});
+app.querySelectorAll("[data-epi]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+state.epilogueChoice = btn.getAttribute("data-epi");
+var r = epilogue(state, state.epilogueChoice);
+state.epilogueGrade = r[0]; state.epilogueScore = r[1];
+state.epilogueStep = 1;
+render();
+});
+});
+var next = document.getElementById("epiNext");
+if (next) next.addEventListener("click", function () {
+state.epilogueStep += 1;
+render();
+});
+}
+
+if (typeof document !== "undefined") render();
+if (typeof module !== "undefined" && module.exports) {
+module.exports = {
+freshState: freshState, playTurn: playTurn, playCard: playCard,
+cardReady: cardReady, gradeOf: gradeOf, epilogue: epilogue,
+ACTIONS: ACTIONS, NUM_TURNS: NUM_TURNS, totalScore: totalScore,
+effectiveArmy: effectiveArmy
+};
+}
+</script>
+</body>
+</html>
