@@ -301,7 +301,7 @@ else { applyFx(s,[0,0,0,-4]); s.log.unshift("外交局势不利：外交 −4。
 }
 else if (t === 80) {
 applyFx(s,[0,4,0,-3]);
-s.log.unshift("消息传来：英军远征军火烧了华盛顿。民心 +4、外交 −3。（尾声里你将亲自决断这一仗）");
+s.log.unshift("消息传来：英军远征军火烧了华盛顿。民心 +4、外交 −3。（通关后的复仇尾声里，你将亲自决断这一仗的翻版）");
 }
 else if (t === 86) {
 if (s.diplo >= 60) { applyFx(s,[5,0,0,3]); s.log.unshift("根特谈判进展顺利：金钱 +5、外交 +3。");}
@@ -385,7 +385,7 @@ if (s.turn > NUM_TURNS) s.phase = "epilogue";
 function totalScore(s) { return s.money + s.people + s.army + s.diplo;}
 function gradeOf(s) {
 var total = totalScore(s), g;
-if (total >= 230) g = 2; else if (total >= 185) g = 1; else g = 0;
+if (total >= 284) g = 2; else if (total >= 234) g = 1; else g = 0;
 if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) {
 g = Math.max(0, g - 1);
 }
@@ -513,11 +513,13 @@ html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>
 } else if (s.phase === "epilogue") {
 html += '<div class="meta">主线通关：活到根特条约，约克没被烧。合计 '
 + totalScore(s) + " 分，评级"
-+ "（评级线 230 / 185，短板只降一档）</div>";
++ "（评级线 284 / 234，短板只降一档）</div>";
 if (s.epilogueStep === 0) {
 html += '<div class="panel"><h2>复仇尾声 T93：火烧华盛顿</h2>'
-+ "<p>历史原型：1814 年 8 月，英军火烧华盛顿，报复约克被烧。"
-+ "现在轮到你决断。军事定规模与缴获（≥75 三批、≥55 两批、≥35 一批），"
++ "<p>这是通关后的复仇尾声（T93–T96，在根特条约之后），"
++ "不是与主线同时发生的战役。历史原型是 1814 年 8 月英军火烧华盛顿、"
++ "报复约克被烧（主线 T80 的消息事件）；尾声把这一仗放到通关后让你亲自决断。"
++ "军事定规模与缴获（≥75 三批、≥55 两批、≥35 一批），"
 + "外交定能否安全撤退保住成果（≥55 全留、≥35 少留一批、&lt;35 到手又丢）。</p>"
 + '<button class="card" data-epi="burn">出兵华盛顿，放火复仇</button>'
 + '<button class="card" data-epi="consolidate">巩固和约，全身而退'
