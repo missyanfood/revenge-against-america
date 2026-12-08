@@ -1,0 +1,444 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1144,
+      "survival_rate": 0.3813,
+      "death_causes": {
+        "people_collapse": 1584,
+        "bankrupt": 245,
+        "diplo_collapse": 19,
+        "york_burned": 8
+      },
+      "median_death_turn": 83.0,
+      "card_rates": {
+        "militia": 0.997,
+        "alliance": 0.9613,
+        "bluff": 0.3603
+      },
+      "card_rates_survivors": {
+        "militia": 1.0,
+        "alliance": 1.0,
+        "bluff": 0.5044
+      },
+      "actions_in_survivors": [
+        "drill",
+        "fortify_york",
+        "fur_trade",
+        "gifts",
+        "intel",
+        "lake_fleet",
+        "london",
+        "mobilize_lower",
+        "mobilize_upper",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "tax",
+        "tecumseh"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 161.3,
+      "survivor_total_max": 249,
+      "survivor_final_mean": {
+        "money": 17.6,
+        "people": 15.0,
+        "army": 90.5,
+        "diplo": 38.2
+      },
+      "rescue_rate": 0.6993,
+      "epilogue_grades": {
+        "大仇得报": 193,
+        "仇报了一半": 400,
+        "到手又丢了": 528,
+        "留了个念想": 23
+      }
+    },
+    {
+      "strategy": "militia_first",
+      "games": 3000,
+      "survived": 1202,
+      "survival_rate": 0.4007,
+      "death_causes": {
+        "people_collapse": 1148,
+        "bankrupt": 635,
+        "diplo_collapse": 9,
+        "york_burned": 6
+      },
+      "median_death_turn": 82.0,
+      "card_rates": {
+        "militia": 0.9997,
+        "alliance": 0.9603,
+        "bluff": 0.373
+      },
+      "card_rates_survivors": {
+        "militia": 1.0,
+        "alliance": 1.0,
+        "bluff": 0.5283
+      },
+      "actions_in_survivors": [
+        "drill",
+        "fortify_york",
+        "fur_trade",
+        "gifts",
+        "intel",
+        "lake_fleet",
+        "london",
+        "mobilize_lower",
+        "mobilize_upper",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "tax",
+        "tecumseh"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 169.2,
+      "survivor_total_max": 265,
+      "survivor_final_mean": {
+        "money": 16.7,
+        "people": 16.9,
+        "army": 90.8,
+        "diplo": 44.8
+      },
+      "rescue_rate": 0.698,
+      "epilogue_grades": {
+        "到手又丢了": 383,
+        "仇报了一半": 445,
+        "大仇得报": 354,
+        "留了个念想": 20
+      }
+    },
+    {
+      "strategy": "york_fortress",
+      "games": 3000,
+      "survived": 1017,
+      "survival_rate": 0.339,
+      "death_causes": {
+        "people_collapse": 1863,
+        "bankrupt": 82,
+        "diplo_collapse": 30,
+        "army_collapse": 2,
+        "capital_fall": 2,
+        "york_burned": 4
+      },
+      "median_death_turn": 84,
+      "card_rates": {
+        "militia": 0.9973,
+        "alliance": 0.9657,
+        "bluff": 0.3647
+      },
+      "card_rates_survivors": {
+        "militia": 1.0,
+        "alliance": 1.0,
+        "bluff": 0.5025
+      },
+      "actions_in_survivors": [
+        "drill",
+        "fortify_york",
+        "fur_trade",
+        "gifts",
+        "intel",
+        "lake_fleet",
+        "london",
+        "mobilize_lower",
+        "mobilize_upper",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "tax",
+        "tecumseh"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 158.7,
+      "survivor_total_max": 251,
+      "survivor_final_mean": {
+        "money": 19.3,
+        "people": 14.1,
+        "army": 90.2,
+        "diplo": 35.0
+      },
+      "rescue_rate": 0.707,
+      "epilogue_grades": {
+        "仇报了一半": 328,
+        "到手又丢了": 560,
+        "大仇得报": 116,
+        "留了个念想": 13
+      }
+    },
+    {
+      "strategy": "trade_diplo",
+      "games": 3000,
+      "survived": 1178,
+      "survival_rate": 0.3927,
+      "death_causes": {
+        "people_collapse": 1755,
+        "bankrupt": 39,
+        "diplo_collapse": 15,
+        "york_burned": 9,
+        "army_collapse": 2,
+        "capital_fall": 2
+      },
+      "median_death_turn": 83.0,
+      "card_rates": {
+        "militia": 0.993,
+        "alliance": 0.9517,
+        "bluff": 0.223
+      },
+      "card_rates_survivors": {
+        "militia": 1.0,
+        "alliance": 0.9983,
+        "bluff": 0.337
+      },
+      "actions_in_survivors": [
+        "drill",
+        "fortify_york",
+        "fur_trade",
+        "gifts",
+        "intel",
+        "lake_fleet",
+        "london",
+        "mobilize_lower",
+        "mobilize_upper",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "tax",
+        "tecumseh"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 166.9,
+      "survivor_total_max": 251,
+      "survivor_final_mean": {
+        "money": 20.1,
+        "people": 15.6,
+        "army": 89.1,
+        "diplo": 42.1
+      },
+      "rescue_rate": 0.6403,
+      "epilogue_grades": {
+        "仇报了一半": 455,
+        "到手又丢了": 419,
+        "留了个念想": 33,
+        "大仇得报": 270,
+        "全身而退": 1
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1299,
+      "survival_rate": 0.433,
+      "death_causes": {
+        "people_collapse": 1310,
+        "bankrupt": 344,
+        "diplo_collapse": 34,
+        "york_burned": 10,
+        "capital_fall": 1,
+        "army_collapse": 2
+      },
+      "median_death_turn": 83,
+      "card_rates": {
+        "militia": 0.9967,
+        "alliance": 0.9667,
+        "bluff": 0.3233
+      },
+      "card_rates_survivors": {
+        "militia": 1.0,
+        "alliance": 1.0,
+        "bluff": 0.4511
+      },
+      "actions_in_survivors": [
+        "drill",
+        "fortify_york",
+        "fur_trade",
+        "gifts",
+        "intel",
+        "lake_fleet",
+        "london",
+        "mobilize_lower",
+        "mobilize_upper",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "tax",
+        "tecumseh"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 159.4,
+      "survivor_total_max": 241,
+      "survivor_final_mean": {
+        "money": 17.3,
+        "people": 16.1,
+        "army": 89.8,
+        "diplo": 36.2
+      },
+      "rescue_rate": 0.6547,
+      "epilogue_grades": {
+        "到手又丢了": 674,
+        "大仇得报": 196,
+        "仇报了一半": 399,
+        "留了个念想": 30
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 655,
+      "survival_rate": 0.2183,
+      "death_causes": {
+        "people_collapse": 2020,
+        "bankrupt": 289,
+        "diplo_collapse": 34,
+        "york_burned": 2
+      },
+      "median_death_turn": 79,
+      "card_rates": {
+        "militia": 0.998,
+        "alliance": 0.9507,
+        "bluff": 0.3283
+      },
+      "card_rates_survivors": {
+        "militia": 1.0,
+        "alliance": 1.0,
+        "bluff": 0.4809
+      },
+      "actions_in_survivors": [
+        "drill",
+        "fortify_york",
+        "fur_trade",
+        "gifts",
+        "intel",
+        "lake_fleet",
+        "london",
+        "mobilize_lower",
+        "mobilize_upper",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "tax",
+        "tecumseh"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 156.2,
+      "survivor_total_max": 223,
+      "survivor_final_mean": {
+        "money": 17.7,
+        "people": 12.1,
+        "army": 92.6,
+        "diplo": 33.8
+      },
+      "rescue_rate": 0.8293,
+      "epilogue_grades": {
+        "大仇得报": 74,
+        "仇报了一半": 199,
+        "到手又丢了": 377,
+        "留了个念想": 5
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "people_collapse": 1859,
+        "york_burned": 792,
+        "bankrupt": 304,
+        "army_collapse": 38,
+        "capital_fall": 7
+      },
+      "median_death_turn": 32.0,
+      "card_rates": {
+        "militia": 0.0,
+        "alliance": 0.0,
+        "bluff": 0.0
+      },
+      "card_rates_survivors": {
+        "militia": null,
+        "alliance": null,
+        "bluff": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.816,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 2724,
+        "annexed": 276
+      },
+      "median_death_turn": 5.0,
+      "card_rates": {
+        "militia": 0.252,
+        "alliance": 0.0007,
+        "bluff": 0.0
+      },
+      "card_rates_survivors": {
+        "militia": null,
+        "alliance": null,
+        "bluff": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.908,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "militia_first",
+      "york_fortress",
+      "trade_diplo",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 6495,
+    "survival_rate": 0.3608,
+    "card_rates": {
+      "militia": 0.9969,
+      "alliance": 0.9594,
+      "bluff": 0.3288
+    },
+    "actions_in_survivors": [
+      "drill",
+      "fortify_york",
+      "fur_trade",
+      "gifts",
+      "intel",
+      "lake_fleet",
+      "london",
+      "mobilize_lower",
+      "mobilize_upper",
+      "negotiate",
+      "patrol",
+      "raid_supply",
+      "relief",
+      "tax",
+      "tecumseh"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
