@@ -109,6 +109,12 @@ def main():
     check("epilogue consolidate",
           g.epilogue("consolidate") == ("全身而退", 0))
 
+    # 评级线 284/234（最优 334 的 85%/70%，Kurt 已定），短板只降一档
+    check("grade hi", sim.grade(284, 50, 50, 90, 94) == "根基已固")
+    check("grade mid", sim.grade(234, 50, 50, 90, 44) == "勉强稳住")
+    check("grade low", sim.grade(233, 50, 50, 90, 43) == "根基不稳")
+    check("grade shortboard", sim.grade(300, 0, 60, 100, 100) == "勉强稳住")
+
     # 整局冒烟：合理打法与随机打法都不崩
     for strategy in sim.REASONABLE + ["no_cards", "random"]:
         for seed in range(20):

@@ -457,8 +457,9 @@ class Game:
         return (grade, score)
 
 
-def grade(total, money, people, army, diplo, lines=(230, 185)):
-    """评级线由验证数据定（见 balance-report），短板只降一档。"""
+def grade(total, money, people, army, diplo, lines=(284, 234)):
+    """评级线按系列方法定：低噪声近最优最高合计 334 的 85%/70%
+    = 284/234（Kurt 已定，2026-12-08）。短板只降一档。"""
     hi, lo = lines
     if total >= hi:
         g = 2
