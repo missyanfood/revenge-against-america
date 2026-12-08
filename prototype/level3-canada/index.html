@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向美国复仇 · 第3关 加拿大 1812–1814 原型</title>
+<style>
+* { box-sizing: border-box;}
+html, body { margin: 0; padding: 0;}
+body {
+font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: #141a22; color: #e8e2d4; line-height: 1.5;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 12px;}
+h1 { font-size: 20px; margin: 4px 0 2px;}
+.sub { color: #a9b2c0; font-size: 13px; margin-bottom: 10px;}
+.hud {
+display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 8px; margin-bottom: 8px;
+}
+.res {
+background: #1e2733; border: 1px solid #334154; border-radius: 10px;
+padding: 8px; min-width: 0;
+}
+.res.label { font-size: 12px; color: #a9b2c0;}
+.res.val { font-size: 22px; font-weight: 700;}
+.bar { height: 6px; background: #0d1117; border-radius: 3px; overflow: hidden;}
+.bar > div { height: 100%; background: #c9a227;}
+.res.low.val { color: #ff7b72;}
+.meta {
+background: #1e2733; border: 1px solid #334154; border-radius: 10px;
+padding: 8px 10px; font-size: 13px; margin-bottom: 10px;
+overflow-wrap: anywhere;
+}
+.panel {
+background: #1a222d; border: 1px solid #2c3949; border-radius: 12px;
+padding: 10px; margin-bottom: 10px;
+}
+.panel h2 { font-size: 15px; margin: 0 0 8px;}
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;}
+button {
+font: inherit; cursor: pointer; border-radius: 10px;
+border: 1px solid #3d4f66; background: #232f3f; color: #e8e2d4;
+padding: 9px 10px; text-align: left; overflow-wrap: anywhere;
+}
+button:hover { border-color: #c9a227;}
+button.selected { background: #4a3d14; border-color: #c9a227;}
+button:disabled { opacity:.45; cursor: not-allowed;}
+button.fx { display: block; font-size: 12px; color: #a9b2c0; margin-top: 2px;}
+.card { width: 100%; margin-bottom: 8px;}
+.card.ready { border-color: #7ee787; background: #17301f;}
+.big {
+width: 100%; text-align: center; font-size: 17px; font-weight: 700;
+background: #7a1f1f; border-color: #b23a3a; padding: 13px;
+}
+.big:disabled { background: #3a3f47; border-color: #555;}
+.log {
+font-size: 13px; max-height: 220px; overflow-y: auto;
+overflow-wrap: anywhere;
+}
+.log div { padding: 3px 0; border-bottom: 1px solid #26313f;}
+.choice { border-color: #c9a227; background: #2c2510;}
+.end { font-size: 16px;}
+.small { font-size: 12px; color: #a9b2c0;}
+@media (max-width: 430px) {
+.hud { grid-template-columns: repeat(2, minmax(0, 1fr));}
+.actions { grid-template-columns: minmax(0, 1fr);}
+h1 { font-size: 18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>向美国复仇 · 第 3 关：加拿大 1812–1814</h1>
+<div class="sub">简单难度 · 92 回合（10 天/回合）+ 复仇尾声。活到 1814 年 12 月 24 日根特条约，约克不能被烧。</div>
+<div id="app"></div>
+</div>
+
+<script>
+"use strict";
+/* ===== 规则引擎（与 simulator/level3/sim.py 同一套数值） ===== */
+var NUM_TURNS = 92;
+var ACTIONS = {
+internal: [
+{id:"tax", name:"征收土地税", fx:[7,-2,0,0]},
+{id:"relief", name:"赈济灾民", fx:[-6,7,0,0]},
+{id:"mobilize_upper", name:"动员上加拿大民兵", fx:[-3,-1,4,0]},
+{id:"mobilize_lower", name:"动员下加拿大民兵", fx:[-4,1,3,0]},
+{id:"fur_trade", name:"毛皮与木材贸易", fx:[5,0,0,-1], note:"冬季金钱只 +2"}
+],
+military: [
+{id:"drill", name:"操练正规军与民兵", fx:[-3,0,4,0]},
+{id:"fortify_york", name:"加固约克防线", fx:[-6,1,2,0], note:"约克防御 +1（上限 5）"},
+{id:"patrol", name:"边境巡逻", fx:[-3,2,3,0]},
+{id:"raid_supply", name:"袭扰美军补给线", fx:[3,-1,2,-2], note:"25% 被伏击军事 −5"},
+{id:"lake_fleet", name:"建造湖区舰队", fx:[-7,0,5,1], note:"湖区控制 +1（上限 3）"}
+],
+diplo: [
+{id:"london", name:"争取伦敦增援", fx:[-2,0,1,3]},
+{id:"tecumseh", name:"联络特库姆塞", fx:[-3,0,2,2]},
+{id:"intel", name:"情报网与假情报", fx:[-3,0,1,2], note:"布洛克曾用假情报吓退过敌人……"},
+{id:"negotiate", name:"与美方试探谈判", fx:[2,-1,0,3], note:"20% 谈崩外交 −4"},
+{id:"gifts", name:"土著礼物与给养", fx:[-5,1,3,1]}
+]
+};
+var CAT_NAMES = {internal:"内政", military:"军事", diplo:"外交"};
+var RES_NAMES = ["金钱","民心","军事","外交"];
+var SHOCKS = [
+[0.15, "补给短缺", [-5,0,0,0]],
+[0.25, "营地疫病", [0,-4,-3,0]],
+[0.32, "丰收", [4,2,0,0]],
+[0.39, "志愿者来投", [0,1,3,0]],
+[0.47, "民兵逃亡", [0,-2,-4,0]]
+];
+
+function turnDate(turn) {
+var d = new Date(Date.UTC(1812, 5, 18));
+d.setUTCDate(d.getUTCDate() + (turn - 1) * 10);
+return d;
+}
+function fmtDate(d) {
+return d.getUTCFullYear() + "-" +
+String(d.getUTCMonth() + 1).padStart(2, "0") + "-" +
+String(d.getUTCDate()).padStart(2, "0");
+}
+function isWinter(turn) {
+var m = turnDate(turn).getUTCMonth() + 1;
+return m === 12 || m === 1 || m === 2;
+}
+function upkeep(turn) {
+if (isWinter(turn)) return [-2,-2,-2,-1];
+if (turn >= 66) return [-5,-2,-2,-1];
+if (turn >= 62) return [-5,-1,-2,-1];
+return [-4,-1,-2,-1];
+}
+function fxText(fx) {
+var parts = [];
+for (var i = 0; i < 4; i++) {
+if (fx[i]!== 0) parts.push(RES_NAMES[i] + (fx[i] > 0? " +": " ") + fx[i]);
+}
+return parts.join(" · ") || "无变化";
+}
+
+function freshState() {
+return {
+turn: 1, money: 40, people: 60, army: 40, diplo: 45,
+york: 2, lake: 0,
+mobilizedUpper: false, mobilizedLower: false, refusedAnnex: false,
+tecumsehContacts: 0, intelCount: 0, giftsGiven: 0,
+cards: {militia:false, alliance:false, bluff:false},
+allianceBroken: false, pauseTurns: 0, detroit: null,
+yorkBurned: false, rescueUsed: false,
+alive: true, deathCause: null, deathTurn: null,
+phase: "main", epilogueStep: 0, epilogueChoice: null,
+epilogueGrade: null, epilogueScore: 0,
+log: ["1812 年 6 月 18 日，美国向英国宣战。加拿大人口约 50 万，美国约 800 万；"
++ "你手里只有约 6,034 名英军正规军和名义上的民兵。活下去。"]
+};
+}
+function applyFx(s, fx) {
+s.money += fx[0]; s.people += fx[1]; s.army += fx[2]; s.diplo += fx[3];
+}
+function clamp(s) {
+s.money = Math.min(100, s.money); s.people = Math.min(100, s.people);
+s.army = Math.min(100, s.army); s.diplo = Math.min(100, s.diplo);
+}
+function die(s, cause) {
+s.alive = false; s.deathCause = cause; s.deathTurn = s.turn;
+}
+function cardReady(s, card) {
+if (s.cards[card]) return false;
+if (card === "militia") return s.mobilizedUpper && s.mobilizedLower
+&& s.people >= 55 && s.refusedAnnex;
+if (card === "alliance") return s.cards.militia && s.tecumsehContacts >= 2
+&& s.giftsGiven >= 1 && s.money >= 18 && s.people >= 58;
+if (card === "bluff") return s.cards.militia && s.cards.alliance
+&& s.intelCount >= 2 && s.turn <= 6 && s.detroit === null;
+return false;
+}
+function playCard(s, card) {
+if (!cardReady(s, card)) return false;
+s.cards[card] = true;
+if (card === "militia") {
+applyFx(s, [0,10,15,0]);
+s.log.unshift("打出：军事 +15、民心 +10。之后每 4 回合可能有新民兵加入。");
+} else if (card === "alliance") {
+applyFx(s, [-15,0,20,2]);
+s.log.unshift("打出：金钱 −15、军事 +20、外交 +2。特库姆塞的战士加入，美军补给线受威胁。");
+} else if (card === "bluff") {
+applyFx(s, [8,6,5,3]);
+s.pauseTurns = 3; s.detroit = "bluff";
+s.log.unshift("打出隐藏牌：假情报让赫尔以为大军压境，底特律不经大战投降！金钱 +8、民心 +6、军事 +5、外交 +3，美军攻势暂停 3 回合。");
+}
+clamp(s);
+return true;
+}
+function battle(s, needGood, needOk, goodFx, okFx, badFx, capitalFloor, label) {
+if (capitalFloor!= null && s.army < capitalFloor) {
+s.log.unshift(label + "：军事太弱，首都陷落。");
+die(s, "capital_fall"); return "capital";
+}
+if (s.army >= needGood) { applyFx(s, goodFx); return "good";}
+if (s.army >= needOk) {
+var fx = okFx.slice();
+if (s.cards.alliance &&!s.allianceBroken) fx[2] += 2;
+applyFx(s, fx); return "ok";
+}
+applyFx(s, badFx); return "bad";
+}
+function runEvent(s, refuseAnnex) {
+var t = s.turn, r;
+if (t === 1) { applyFx(s,[0,2,0,-3]); s.log.unshift("宣战消息传到加拿大，民心 +2、外交 −3。");}
+else if (t === 2) {
+if (refuseAnnex) {
+s.refusedAnnex = true; applyFx(s,[0,3,0,-2]);
+s.log.unshift("你拒绝了赫尔的吞并宣言：民心 +3、外交 −2。");
+} else {
+s.log.unshift("你接受了美国的吞并提议。加拿大并入美国，游戏结束。");
+die(s, "annexed");
+}
+}
+else if (t === 4) {
+if (s.army >= 40) applyFx(s,[0,2,2,0]);
+s.log.unshift("米奇利马基纳克堡方向传来消息。");
+}
+else if (t === 6) {
+if (s.detroit === "bluff") {
+s.log.unshift("底特律已经因布洛克的虚张声势投降，美军攻势暂停。");
+} else {
+r = battle(s,50,38,[4,4,-2,0],[0,-2,-5,0],[0,-6,-9,0],null,"底特律");
+s.detroit = {good:"won", ok:"stalemate", bad:"lost"}[r];
+s.log.unshift("底特律之战：" + {good:"美军投降，缴获补给。", ok:"僵持不下，各有损失。", bad:"美军占了上风，边境告急。"}[r]);
+}
+}
+else if (t === 12) {
+r = battle(s,55,42,[0,5,-4,0],[0,-2,-7,0],[0,-7,-10,0],null,"昆斯顿高地");
+if (r === "bad") s.york = Math.max(0, s.york - 1);
+applyFx(s,[0,-2,0,0]);
+s.log.unshift("昆斯顿高地：布洛克将军阵亡（民心 −2），" +
+{good:"但入侵被击退。", ok:"入侵被勉强挡住。", bad:"防线被撕开，约克防御 −1。"}[r]);
+}
+else if (t === 16) { applyFx(s,[-4,-3,0,0]); s.log.unshift("冬季补给困难：金钱 −4、民心 −3。");}
+else if (t === 20) {
+r = battle(s,52,40,[0,3,-3,0],[0,-2,-5,0],[0,-5,-7,0],null,"弗伦奇镇");
+s.log.unshift("弗伦奇镇之战：" + {good:"打赢了。", ok:"苦战。", bad:"吃了亏。"}[r]);
+}
+else if (t === 26) { applyFx(s,[-3,0,-2,0]); s.log.unshift("春季攻势将至，备战消耗金钱 −3、军事 −2。");}
+else if (t === 32) {
+var score = s.army + s.york * 8 + s.lake * 5;
+if (s.york >= 4 && s.army >= 45) {
+applyFx(s,[0,5,-4,0]);
+s.log.unshift("约克之战：防线顶住了！约克没有被烧，民心 +5、军事 −4。");
+} else if (score >= 90) {
+applyFx(s,[0,3,-6,0]); s.york = Math.max(0, s.york - 1);
+s.log.unshift("约克之战：惨胜，约克保住了，但防御 −1、军事 −6。");
+} else {
+s.yorkBurned = true;
+s.log.unshift("约克被攻占并焚烧。这一关到此结束。");
+die(s, "york_burned");
+}
+}
+else if (t === 36) {
+r = battle(s,58,44,[0,4,-3,0],[0,-2,-6,0],[0,-6,-9,0],22,"斯托尼溪");
+s.log.unshift("斯托尼溪夜袭：" + {good:"大捷。", ok:"挡住了。", bad:"损失惨重。", capital:"首都陷落。"}[r]);
+}
+else if (t === 42) {
+if (s.lake >= 2) { applyFx(s,[0,2,0,2]); s.log.unshift("伊利湖：湖区舰队保住了制湖权，民心 +2、外交 +2。");}
+else { applyFx(s,[0,-4,-5,-2]); s.log.unshift("伊利湖海战失利：民心 −4、军事 −5、外交 −2。");}
+}
+else if (t === 44) {
+if (s.cards.alliance &&!s.allianceBroken) {
+if (s.army >= 60) {
+applyFx(s,[0,3,-4,0]);
+s.log.unshift("泰晤士河之战：特库姆塞活了下来，联盟还在。民心 +3、军事 −4。");
+} else {
+s.allianceBroken = true; applyFx(s,[0,-5,-8,0]);
+s.log.unshift("泰晤士河之战：特库姆塞阵亡，土著联盟崩散。民心 −5、军事 −8。");
+}
+} else {
+r = battle(s,56,42,[0,2,-4,0],[0,-2,-5,0],[0,-4,-7,0],null,"泰晤士河");
+s.log.unshift("泰晤士河之战：" + {good:"顶住了。", ok:"苦战。", bad:"败退。"}[r]);
+}
+}
+else if (t === 50) { applyFx(s,[-5,-4,0,0]); s.log.unshift("1813–14 年严冬：金钱 −5、民心 −4。");}
+else if (t === 56) {
+if (s.diplo >= 55) { applyFx(s,[4,0,6,0]); s.log.unshift("伦敦增援抵达：金钱 +4、军事 +6。");}
+else { applyFx(s,[0,0,2,0]); s.log.unshift("伦敦只派来少量增援：军事 +2。");}
+}
+else if (t === 62) {
+r = battle(s,60,46,[0,3,-4,0],[0,-2,-7,0],[0,-6,-10,0],24,"奇珀瓦");
+s.log.unshift("奇珀瓦之战：" + {good:"打赢了。", ok:"苦战。", bad:"损失惨重。", capital:"首都陷落。"}[r]);
+}
+else if (t === 66) {
+r = battle(s,64,50,[0,4,-5,0],[0,-3,-8,0],[0,-7,-11,0],26,"伦迪巷");
+if (r === "bad") s.york = Math.max(0, s.york - 1);
+s.log.unshift("伦迪巷之战：" + {good:"守住了。", ok:"血战之后守住了。", bad:"防线动摇，约克防御 −1。", capital:"首都陷落。"}[r]);
+}
+else if (t === 74) {
+if (s.diplo >= 55) { applyFx(s,[0,3,0,4]); s.log.unshift("普拉茨堡方向的消息对你有利：民心 +3、外交 +4。");}
+else { applyFx(s,[0,0,0,-4]); s.log.unshift("外交局势不利：外交 −4。");}
+}
+else if (t === 80) {
+applyFx(s,[0,4,0,-3]);
+s.log.unshift("消息传来：英军远征军火烧了华盛顿。民心 +4、外交 −3。（尾声里你将亲自决断这一仗）");
+}
+else if (t === 86) {
+if (s.diplo >= 60) { applyFx(s,[5,0,0,3]); s.log.unshift("根特谈判进展顺利：金钱 +5、外交 +3。");}
+else { applyFx(s,[-3,0,0,0]); s.log.unshift("根特谈判艰难：金钱 −3。");}
+}
+else if (t === 90) {
+r = battle(s,54,42,[0,3,-3,0],[0,-3,-6,0],[0,-6,-9,0],28,"美军最后攻势");
+s.log.unshift("美军最后攻势：" + {good:"击退了。", ok:"勉强挡住。", bad:"损失惨重。", capital:"首都陷落。"}[r]);
+}
+}
+function checkFail(s) {
+if (!s.alive) return;
+var moneyDead = s.money < 0, peopleDead = s.people <= 0;
+if ((moneyDead || peopleDead) &&!s.rescueUsed && s.turn < NUM_TURNS) {
+s.rescueUsed = true;
+if (moneyDead && peopleDead) { s.money = 0; s.people = 1;}
+else if (moneyDead) { s.money = 0; s.people = Math.max(1, s.people - 2);}
+else { s.people = 1; s.money = Math.max(0, s.money - 2);}
+s.log.unshift("一局一次的挽回用掉了。");
+moneyDead = s.money < 0; peopleDead = s.people <= 0;
+}
+if (moneyDead) { die(s, "bankrupt"); s.log.unshift("国库见底，政府垮台。");}
+else if (peopleDead) { die(s, "people_collapse"); s.log.unshift("民心崩盘，你被推翻。");}
+else if (s.army < 0) { die(s, "army_collapse"); s.log.unshift("军队溃散。");}
+else if (s.diplo < 0) { die(s, "diplo_collapse"); s.log.unshift("举世皆敌，无人再与你谈判。");}
+}
+function actionById(id) {
+for (var cat in ACTIONS) {
+for (var i = 0; i < ACTIONS[cat].length; i++) {
+if (ACTIONS[cat][i].id === id) return ACTIONS[cat][i];
+}
+}
+return null;
+}
+function endTurn(s, picks, refuseAnnex, rng) {
+rng = rng || Math.random;
+["internal","military","diplo"].forEach(function (cat) {
+var a = actionById(picks[cat]);
+var fx = a.fx.slice();
+if (a.id === "fur_trade" && isWinter(s.turn)) fx[0] = 2;
+applyFx(s, fx);
+if (a.id === "mobilize_upper") s.mobilizedUpper = true;
+else if (a.id === "mobilize_lower") s.mobilizedLower = true;
+else if (a.id === "fortify_york") s.york = Math.min(5, s.york + 1);
+else if (a.id === "lake_fleet") s.lake = Math.min(3, s.lake + 1);
+else if (a.id === "tecumseh") s.tecumsehContacts += 1;
+else if (a.id === "intel") s.intelCount += 1;
+else if (a.id === "gifts") s.giftsGiven += 1;
+else if (a.id === "raid_supply") {
+if (rng() < 0.25) { applyFx(s,[0,0,-5,0]); s.log.unshift("袭扰队被伏击：军事 −5。");}
+else if (s.cards.alliance &&!s.allianceBroken) applyFx(s,[2,0,0,0]);
+} else if (a.id === "negotiate") {
+if (rng() < 0.20) { applyFx(s,[0,0,0,-4]); s.log.unshift("谈判谈崩：外交 −4。");}
+}
+});
+if (s.cards.militia && s.turn % 4 === 0 && rng() < 0.7) {
+applyFx(s,[0,1,2,0]);
+s.log.unshift("新民兵加入：民心 +1、军事 +2。");
+}
+if (s.cards.alliance &&!s.allianceBroken && s.turn % 6 === 0) {
+applyFx(s,[0,0,2,0]);
+}
+if (s.pauseTurns > 0) s.pauseTurns -= 1;
+else applyFx(s, upkeep(s.turn));
+var roll = rng();
+for (var i = 0; i < SHOCKS.length; i++) {
+if (roll < SHOCKS[i][0]) {
+applyFx(s, SHOCKS[i][2]);
+s.log.unshift("随机事件：" + fxText(SHOCKS[i][2]));
+break;
+}
+}
+runEvent(s, refuseAnnex);
+checkFail(s);
+clamp(s);
+if (s.alive) {
+s.turn += 1;
+if (s.turn > NUM_TURNS) s.phase = "epilogue";
+}
+}
+function totalScore(s) { return s.money + s.people + s.army + s.diplo;}
+function gradeOf(s) {
+var total = totalScore(s), g;
+if (total >= 230) g = 2; else if (total >= 185) g = 1; else g = 0;
+if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) {
+g = Math.max(0, g - 1);
+}
+return ["根基不稳","勉强稳住","根基已固"][g];
+}
+function epilogueResult(s, choice) {
+if (choice === "consolidate") return {grade:"全身而退", score:0, scale:0, kept:0};
+var scale = s.army >= 75? 3: (s.army >= 55? 2: (s.army >= 35? 1: 0));
+if (scale === 0) return {grade:"空手而归", score:0, scale:0, kept:0};
+var kept;
+if (s.diplo >= 55) kept = scale;
+else if (s.diplo >= 35) kept = Math.max(1, scale - 1);
+else return {grade:"到手又丢了", score:0, scale:scale, kept:0};
+return {
+grade: {3:"大仇得报", 2:"仇报了一半", 1:"留了个念想"}[kept],
+score: kept * 5, scale: scale, kept: kept
+};
+}
+
+/* ===== UI ===== */
+var state = freshState();
+var picks = {internal:null, military:null, diplo:null};
+var annexChoice = null;
+
+function esc(t) {
+return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+}
+function resHtml(label, val) {
+var pct = Math.max(0, Math.min(100, val));
+return '<div class="res' + (val < 20? " low": "") + '">'
++ '<div class="label">' + label + '</div>'
++ '<div class="val">' + val + '</div>'
++ '<div class="bar"><div style="width:' + pct + '%"></div></div></div>';
+}
+function cardHtml() {
+var s = state, html = '<div class="panel"><h2>关键牌（不占行动点）</h2>';
+function btn(card, title, desc) {
+var ready = cardReady(s, card), played = s.cards[card];
+return '<button class="card' + (ready? " ready": "") + '" data-card="'
++ card + '"' + (ready? "": " disabled") + '>'
++ (played? "✓ ": "") + title
++ '<span class="fx">' + desc + '</span></button>';
+}
+html += btn("militia", "1 · 民兵动员（希望牌）",
+s.cards.militia? "已打出"
+: "前置：上下加拿大各动员一次、民心 ≥55、拒绝吞并宣言（"
++ (s.mobilizedUpper? "上✓": "上✗") + " "
++ (s.mobilizedLower? "下✓": "下✗") + " 民心" + s.people
++ (s.refusedAnnex? " 已拒绝✓": " 未拒绝✗") + "）效果：军事 +15、民心 +10");
+html += btn("alliance", "2 · 土著联盟",
+s.cards.alliance? "已打出" + (s.allianceBroken? "（已崩散）": "")
+: "前置：已有民兵动员、联络特库姆塞 ≥2 次（" + s.tecumsehContacts
++ "）、送过礼物（" + s.giftsGiven + "）、金钱 ≥18、民心 ≥58"
++ "。效果：金钱 −15、军事 +20、外交 +2");
+if (s.cards.bluff) {
+html += btn("bluff", "3 · 布洛克虚张声势（隐藏牌）", "已打出：底特律投降");
+} else if (s.cards.alliance && s.intelCount >= 1 && s.turn <= 6) {
+html += btn("bluff", "3 · ？？？（似乎和假情报有关）",
+"线索：民兵动员 + 土著联盟 + 情报 ≥2 次（" + s.intelCount
++ "），且必须在底特律事件（T6）结算前打出");
+} else if (s.turn > 6) {
+html += '<div class="small">3 · ？？？（窗口已过，底特律的时机错过了）</div>';
+} else {
+html += '<div class="small">3 · ？？？（隐藏牌，线索散在行动说明里）</div>';
+}
+return html + "</div>";
+}
+function render() {
+var app = document.getElementById("app");
+var s = state, html = "";
+html += '<div class="hud">'
++ resHtml("金钱", s.money) + resHtml("民心", s.people)
++ resHtml("军事", s.army) + resHtml("外交", s.diplo) + "</div>";
+if (s.phase === "main" && s.alive) {
+html += '<div class="meta">第 <b>' + s.turn + " / " + NUM_TURNS
++ "</b> 回合 · " + fmtDate(turnDate(s.turn))
++ (isWinter(s.turn)? " · 冬季": "")
++ " · 约克防御 " + s.york + "/5 · 湖区控制 " + s.lake + "/3"
++ " · 本回合消耗 " + fxText(upkeep(s.turn))
++ (s.pauseTurns > 0? "（美军攻势暂停，免消耗）": "")
++ " · 绝境求生" + (s.rescueUsed? "已用": "可用")
++ (s.turn >= 89? "（T92 不可用）": "")
++ "<br><span class=\"small\">关键节点：T6 底特律 · T12 昆斯顿高地 · "
++ "T32 约克之战（被烧即输）· T44 泰晤士河 · T92 根特条约</span></div>";
+if (s.turn === 2 && annexChoice === null) {
+html += '<div class="panel choice"><h2>事件：赫尔的吞并宣言</h2>'
++ "<p>美军将领赫尔宣称加拿大将并入美国，劝你投降。</p>"
++ '<button class="card" data-annex="refuse">拒绝宣言，抵抗到底'
++ '<span class="fx">民心 +3、外交 −2；民兵动员牌的前置</span></button>'
++ '<button class="card" data-annex="accept">接受吞并'
++ '<span class="fx">立即战败</span></button></div>';
+}
+html += cardHtml();
+["internal","military","diplo"].forEach(function (cat) {
+html += '<div class="panel"><h2>' + CAT_NAMES[cat] + "行动（选 1）</h2>"
++ '<div class="actions">';
+ACTIONS[cat].forEach(function (a) {
+var fx = a.fx.slice();
+if (a.id === "fur_trade" && isWinter(s.turn)) fx[0] = 2;
+html += '<button data-cat="' + cat + '" data-action="' + a.id + '"'
++ (picks[cat] === a.id? ' class="selected"': "") + ">"
++ esc(a.name)
++ '<span class="fx">' + fxText(fx)
++ (a.note? "；" + esc(a.note): "") + "</span></button>";
+});
+html += "</div></div>";
+});
+var ready = picks.internal && picks.military && picks.diplo
+&& (s.turn!== 2 || annexChoice!== null);
+html += '<button class="big" id="endTurn"' + (ready? "": " disabled")
++ ">结束回合</button>"
++ '<p class="small">每回合内政 + 军事 + 外交各选 1 个。金钱 &lt;0、民心 ≤0、'
++ "军事/外交 &lt;0、约克被烧、首都陷落都会输。绝境求生一局一次，T92 禁用。</p>";
+} else if (!s.alive) {
+var causes = {
+bankrupt:"国库见底", people_collapse:"民心崩盘，你被推翻",
+army_collapse:"军队溃散", diplo_collapse:"举世皆敌",
+york_burned:"约克被烧", capital_fall:"首都陷落", annexed:"接受吞并"
+};
+html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>"
++ "<p>" + (causes[s.deathCause] || s.deathCause) + "。</p>"
++ "<p>终局四项：" + s.money + " / " + s.people + " / " + s.army
++ " / " + s.diplo + "，合计 " + totalScore(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button></div>';
+} else if (s.phase === "epilogue") {
+html += '<div class="meta">主线通关：活到根特条约，约克没被烧。合计 '
++ totalScore(s) + " 分，评级"
++ "（评级线 230 / 185，短板只降一档）</div>";
+if (s.epilogueStep === 0) {
+html += '<div class="panel"><h2>复仇尾声 T93：火烧华盛顿</h2>'
++ "<p>历史原型：1814 年 8 月，英军火烧华盛顿，报复约克被烧。"
++ "现在轮到你决断。军事定规模与缴获（≥75 三批、≥55 两批、≥35 一批），"
++ "外交定能否安全撤退保住成果（≥55 全留、≥35 少留一批、&lt;35 到手又丢）。</p>"
++ '<button class="card" data-epi="burn">出兵华盛顿，放火复仇</button>'
++ '<button class="card" data-epi="consolidate">巩固和约，全身而退'
++ '<span class="fx">尾声评级单独记「全身而退」</span></button></div>';
+} else {
+var steps = [
+"T94：远征军沿切萨皮克湾推进，美军仓促集结。",
+"T95：华盛顿的公共建筑燃起大火，缴获正在装船。",
+"T96：撤退窗口关闭，成果能不能保住，看外交。"
+];
+html += '<div class="panel"><h2>复仇尾声</h2><p>'
++ steps[Math.min(s.epilogueStep - 1, 2)] + "</p>";
+if (s.epilogueStep < 3) {
+html += '<button class="big" id="epiNext">继续</button>';
+} else {
+html += "<p>尾声评级，尾声分 "
++ s.epilogueScore + "（不计入主线评级）。</p>"
++ '<button class="big" id="restart">再来一局</button>';
+}
+html += "</div>";
+}
+}
+html += '<div class="panel"><h2>战报</h2><div class="log">'
++ s.log.slice(0, 30).map(function (line) {
+return "<div>" + esc(line) + "</div>";
+}).join("")
++ "</div></div>";
+app.innerHTML = html;
+
+app.querySelectorAll("[data-action]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+picks[btn.getAttribute("data-cat")] = btn.getAttribute("data-action");
+render();
+});
+});
+app.querySelectorAll("[data-card]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+playCard(state, btn.getAttribute("data-card"));
+render();
+});
+});
+app.querySelectorAll("[data-annex]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+annexChoice = btn.getAttribute("data-annex") === "refuse";
+render();
+});
+});
+app.querySelectorAll("[data-epi]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+var choice = btn.getAttribute("data-epi");
+var r = epilogueResult(state, choice);
+state.epilogueChoice = choice;
+state.epilogueGrade = r.grade;
+state.epilogueScore = r.score;
+state.epilogueStep = 1;
+state.log.unshift("尾声决断：" + (choice === "burn"
+? "出兵华盛顿（规模 " + r.scale + " 批，保住 " + r.kept + " 批）"
+: "巩固和约"));
+render();
+});
+});
+var endBtn = document.getElementById("endTurn");
+if (endBtn) endBtn.addEventListener("click", function () {
+endTurn(state, picks, annexChoice!== false);
+picks = {internal:null, military:null, diplo:null};
+annexChoice = null;
+render();
+window.scrollTo(0, 0);
+});
+var epiNext = document.getElementById("epiNext");
+if (epiNext) epiNext.addEventListener("click", function () {
+state.epilogueStep += 1;
+render();
+});
+var restart = document.getElementById("restart");
+if (restart) restart.addEventListener("click", function () {
+state = freshState();
+picks = {internal:null, military:null, diplo:null};
+annexChoice = null;
+render();
+window.scrollTo(0, 0);
+});
+}
+
+if (typeof document!== "undefined") {
+render();
+}
+if (typeof module!== "undefined" && module.exports) {
+module.exports = {
+freshState: freshState, endTurn: endTurn, playCard: playCard,
+cardReady: cardReady, epilogueResult: epilogueResult,
+gradeOf: gradeOf, turnDate: turnDate, ACTIONS: ACTIONS
+};
+}
+</script>
+</body>
+</html>
