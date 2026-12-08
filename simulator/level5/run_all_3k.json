@@ -1,0 +1,449 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1196,
+      "survival_rate": 0.3987,
+      "death_causes": {
+        "bankrupt": 596,
+        "army_collapse": 23,
+        "diplo_collapse": 808,
+        "people_collapse": 85,
+        "capital_fall": 292
+      },
+      "median_death_turn": 42.0,
+      "card_rates": {
+        "guerrilla": 0.952,
+        "europe_arms": 0.9023,
+        "city_trap": 0.5547
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "europe_arms": 0.9941,
+        "city_trap": 0.7182
+      },
+      "actions_in_survivors": [
+        "arms_dealers",
+        "church",
+        "drill",
+        "europe",
+        "fortify_capital",
+        "intel",
+        "mobilize_central",
+        "mobilize_north",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "silver_trade",
+        "tax",
+        "trap_prep"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 132.5,
+      "survivor_total_max": 221,
+      "survivor_final_mean": {
+        "money": 15.1,
+        "people": 32.3,
+        "army": 68.1,
+        "diplo": 17.0
+      },
+      "rescue_rate": 0.4207,
+      "epilogue_grades": {
+        "到手又丢了": 516,
+        "抓到后卫": 264,
+        "全军俘获": 81,
+        "俘获主力": 271,
+        "全身而退": 64
+      }
+    },
+    {
+      "strategy": "guerrilla_first",
+      "games": 3000,
+      "survived": 1444,
+      "survival_rate": 0.4813,
+      "death_causes": {
+        "bankrupt": 837,
+        "capital_fall": 56,
+        "diplo_collapse": 644,
+        "army_collapse": 7,
+        "people_collapse": 12
+      },
+      "median_death_turn": 41.0,
+      "card_rates": {
+        "guerrilla": 0.9763,
+        "europe_arms": 0.942,
+        "city_trap": 0.9257
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "europe_arms": 0.9979,
+        "city_trap": 0.9972
+      },
+      "actions_in_survivors": [
+        "arms_dealers",
+        "church",
+        "drill",
+        "europe",
+        "fortify_capital",
+        "intel",
+        "mobilize_central",
+        "mobilize_north",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "silver_trade",
+        "tax",
+        "trap_prep"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 145.6,
+      "survivor_total_max": 222,
+      "survivor_final_mean": {
+        "money": 15.4,
+        "people": 37.6,
+        "army": 72.4,
+        "diplo": 20.1
+      },
+      "rescue_rate": 0.4563,
+      "epilogue_grades": {
+        "俘获主力": 417,
+        "全军俘获": 197,
+        "到手又丢了": 461,
+        "抓到后卫": 331,
+        "全身而退": 38
+      }
+    },
+    {
+      "strategy": "capital_fortress",
+      "games": 3000,
+      "survived": 1017,
+      "survival_rate": 0.339,
+      "death_causes": {
+        "diplo_collapse": 1185,
+        "capital_fall": 507,
+        "people_collapse": 128,
+        "bankrupt": 132,
+        "army_collapse": 31
+      },
+      "median_death_turn": 42,
+      "card_rates": {
+        "guerrilla": 0.935,
+        "europe_arms": 0.8893,
+        "city_trap": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "europe_arms": 0.998,
+        "city_trap": 0.0
+      },
+      "actions_in_survivors": [
+        "arms_dealers",
+        "church",
+        "drill",
+        "europe",
+        "fortify_capital",
+        "intel",
+        "mobilize_central",
+        "mobilize_north",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "silver_trade",
+        "tax",
+        "trap_prep"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 127.6,
+      "survivor_total_max": 203,
+      "survivor_final_mean": {
+        "money": 16.0,
+        "people": 30.2,
+        "army": 69.2,
+        "diplo": 12.3
+      },
+      "rescue_rate": 0.221,
+      "epilogue_grades": {
+        "到手又丢了": 672,
+        "抓到后卫": 169,
+        "俘获主力": 134,
+        "全身而退": 26,
+        "全军俘获": 16
+      }
+    },
+    {
+      "strategy": "trade_diplo",
+      "games": 3000,
+      "survived": 1167,
+      "survival_rate": 0.389,
+      "death_causes": {
+        "capital_fall": 651,
+        "people_collapse": 209,
+        "diplo_collapse": 842,
+        "bankrupt": 90,
+        "army_collapse": 41
+      },
+      "median_death_turn": 43,
+      "card_rates": {
+        "guerrilla": 0.8797,
+        "europe_arms": 0.8343,
+        "city_trap": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "europe_arms": 0.9966,
+        "city_trap": 0.0
+      },
+      "actions_in_survivors": [
+        "arms_dealers",
+        "church",
+        "drill",
+        "europe",
+        "fortify_capital",
+        "intel",
+        "mobilize_central",
+        "mobilize_north",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "silver_trade",
+        "tax",
+        "trap_prep"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 128.1,
+      "survivor_total_max": 222,
+      "survivor_final_mean": {
+        "money": 16.3,
+        "people": 27.7,
+        "army": 69.4,
+        "diplo": 14.6
+      },
+      "rescue_rate": 0.209,
+      "epilogue_grades": {
+        "俘获主力": 223,
+        "到手又丢了": 650,
+        "全身而退": 26,
+        "抓到后卫": 227,
+        "全军俘获": 41
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1019,
+      "survival_rate": 0.3397,
+      "death_causes": {
+        "bankrupt": 546,
+        "diplo_collapse": 1044,
+        "capital_fall": 331,
+        "people_collapse": 25,
+        "army_collapse": 35
+      },
+      "median_death_turn": 38,
+      "card_rates": {
+        "guerrilla": 0.9367,
+        "europe_arms": 0.8907,
+        "city_trap": 0.5517
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "europe_arms": 0.9941,
+        "city_trap": 0.7301
+      },
+      "actions_in_survivors": [
+        "arms_dealers",
+        "church",
+        "drill",
+        "europe",
+        "fortify_capital",
+        "intel",
+        "mobilize_central",
+        "mobilize_north",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "silver_trade",
+        "tax",
+        "trap_prep"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 133.0,
+      "survivor_total_max": 231,
+      "survivor_final_mean": {
+        "money": 16.0,
+        "people": 35.0,
+        "army": 66.6,
+        "diplo": 15.5
+      },
+      "rescue_rate": 0.38,
+      "epilogue_grades": {
+        "抓到后卫": 224,
+        "到手又丢了": 505,
+        "全身而退": 70,
+        "俘获主力": 181,
+        "全军俘获": 39
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 1095,
+      "survival_rate": 0.365,
+      "death_causes": {
+        "bankrupt": 421,
+        "diplo_collapse": 1050,
+        "people_collapse": 98,
+        "capital_fall": 330,
+        "army_collapse": 6
+      },
+      "median_death_turn": 44,
+      "card_rates": {
+        "guerrilla": 0.966,
+        "europe_arms": 0.9197,
+        "city_trap": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": 1.0,
+        "europe_arms": 0.9945,
+        "city_trap": 0.0
+      },
+      "actions_in_survivors": [
+        "arms_dealers",
+        "church",
+        "drill",
+        "europe",
+        "fortify_capital",
+        "intel",
+        "mobilize_central",
+        "mobilize_north",
+        "negotiate",
+        "patrol",
+        "raid_supply",
+        "relief",
+        "silver_trade",
+        "tax",
+        "trap_prep"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 128.9,
+      "survivor_total_max": 197,
+      "survivor_final_mean": {
+        "money": 14.2,
+        "people": 29.6,
+        "army": 71.9,
+        "diplo": 13.2
+      },
+      "rescue_rate": 0.3617,
+      "epilogue_grades": {
+        "俘获主力": 164,
+        "到手又丢了": 712,
+        "抓到后卫": 160,
+        "全身而退": 18,
+        "全军俘获": 41
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "diplo_collapse": 304,
+        "bankrupt": 575,
+        "people_collapse": 185,
+        "capital_fall": 1755,
+        "army_collapse": 181
+      },
+      "median_death_turn": 31.0,
+      "card_rates": {
+        "guerrilla": 0.0,
+        "europe_arms": 0.0,
+        "city_trap": 0.0
+      },
+      "card_rates_survivors": {
+        "guerrilla": null,
+        "europe_arms": null,
+        "city_trap": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.4237,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 2675,
+        "ceded": 325
+      },
+      "median_death_turn": 5.0,
+      "card_rates": {
+        "guerrilla": 0.1627,
+        "europe_arms": 0.0,
+        "city_trap": 0.004
+      },
+      "card_rates_survivors": {
+        "guerrilla": null,
+        "europe_arms": null,
+        "city_trap": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.9017,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "guerrilla_first",
+      "capital_fortress",
+      "trade_diplo",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 6938,
+    "survival_rate": 0.3854,
+    "card_rates": {
+      "guerrilla": 0.9409,
+      "europe_arms": 0.8964,
+      "city_trap": 0.3387
+    },
+    "actions_in_survivors": [
+      "arms_dealers",
+      "church",
+      "drill",
+      "europe",
+      "fortify_capital",
+      "intel",
+      "mobilize_central",
+      "mobilize_north",
+      "negotiate",
+      "patrol",
+      "raid_supply",
+      "relief",
+      "silver_trade",
+      "tax",
+      "trap_prep"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
