@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向美国复仇 · 第7关 古巴 1906–1909 原型</title>
+<style>
+* { box-sizing: border-box;}
+html, body { margin: 0; padding: 0;}
+body {
+font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+background: #141a22; color: #e8e2d4; line-height: 1.5;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 12px;}
+h1 { font-size: 20px; margin: 4px 0 2px;}
+.sub { color: #a9b2c0; font-size: 13px; margin-bottom: 10px;}
+.hud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px;}
+.res { background: #1e2733; border: 1px solid #334154; border-radius: 10px; padding: 8px; min-width: 0;}
+.res.label { font-size: 12px; color: #a9b2c0;}
+.res.val { font-size: 22px; font-weight: 700;}
+.bar { height: 6px; background: #0d1117; border-radius: 3px; overflow: hidden;}
+.bar > div { height: 100%; background: #c9a227;}
+.res.low.val { color: #ff7b72;}
+.meta { background: #1e2733; border: 1px solid #334154; border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-bottom: 10px; overflow-wrap: anywhere;}
+.panel { background: #1a222d; border: 1px solid #2c3949; border-radius: 12px; padding: 10px; margin-bottom: 10px;}
+.panel h2 { font-size: 15px; margin: 0 0 8px;}
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px;}
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid #3d4f66; background: #232f3f; color: #e8e2d4; padding: 9px 10px; text-align: left; overflow-wrap: anywhere;}
+button:hover { border-color: #c9a227;}
+button.selected { background: #4a3d14; border-color: #c9a227;}
+button:disabled { opacity:.45; cursor: not-allowed;}
+button.fx { display: block; font-size: 12px; color: #a9b2c0; margin-top: 2px;}
+.card { width: 100%; margin-bottom: 8px;}
+.card.ready { border-color: #7ee787; background: #17301f;}
+.big { width: 100%; text-align: center; font-size: 17px; font-weight: 700; background: #7a1f1f; border-color: #b23a3a; padding: 13px;}
+.big:disabled { background: #3a3f47; border-color: #555;}
+.log { font-size: 13px; max-height: 220px; overflow-y: auto; overflow-wrap: anywhere;}
+.log div { padding: 3px 0; border-bottom: 1px solid #26313f;}
+.choice { border-color: #c9a227; background: #2c2510;}
+.end { font-size: 16px;}
+.small { font-size: 12px; color: #a9b2c0;}
+@media (max-width: 430px) {
+.hud { grid-template-columns: repeat(2, minmax(0, 1fr));}
+.actions { grid-template-columns: minmax(0, 1fr);}
+h1 { font-size: 18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>向美国复仇 · 第 7 关：古巴 1906–1909</h1>
+<div class="sub">简单难度 · 92 回合（10 天/回合）+ 复仇尾声。你是何塞·米格尔·戈麦斯，自由派领袖：活过美国第二次占领，1909 年 1 月 28 日就任总统、美军撤出。</div>
+<div id="app"></div>
+</div>
+
+<script>
+"use strict";
+/* ===== 规则引擎（与 simulator/level7/sim.py 同一套数值） ===== */
+var NUM_TURNS = 92;
+var ACTIONS = {
+internal: [
+{id:"relief", name:"赈济战乱难民", fx:[-6,7,0,0]},
+{id:"mobilize_oriente", name:"动员东方省", fx:[-3,-1,4,0]},
+{id:"mobilize_havana", name:"动员哈瓦那与西部", fx:[-4,1,3,0]},
+{id:"sugar_trade", name:"糖业与烟草贸易", fx:[7,0,0,-1], note:"T8 马贡关税管制后金钱只 +5"},
+{id:"evidence_prep", name:"秘密搜集账本证据", fx:[-5,0,0,0], note:"无即时回报。占领当局的账目里，有些数字见不得光……"}
+],
+military: [
+{id:"drill", name:"操练自由派民兵", fx:[-3,0,4,0]},
+{id:"fortify_camp", name:"加固营地正面防线", fx:[-6,1,2,0], note:"正面武装对峙 +1（上限 5）"},
+{id:"patrol", name:"乡村巡逻与护送", fx:[-3,2,3,0]},
+{id:"raid_supply", name:"袭扰占领军补给线", fx:[3,-1,2,-2], note:"25% 被伏击军事 −5"},
+{id:"arms_cache", name:"秘密军火储备", fx:[-6,0,5,0]}
+],
+diplo: [
+{id:"latin", name:"联络拉美国家", fx:[-3,0,1,3]},
+{id:"washington", name:"与华盛顿交涉", fx:[-3,0,0,3]},
+{id:"negotiate", name:"与马贡当局谈判", fx:[2,-1,0,3], note:"20% 谈崩外交 −4"},
+{id:"church", name:"争取教会与糖业精英", fx:[-2,3,0,2]},
+{id:"press", name:"国际舆论与报界", fx:[-3,1,0,2]}
+]
+};
+var CAT_NAMES = {internal:"内政", military:"军事", diplo:"外交"};
+var RES_NAMES = ["金钱","民心","军事","外交"];
+var SHOCKS = [
+[0.15, "补给短缺", [-5,0,0,0]],
+[0.25, "营地疫病", [0,-4,-3,0]],
+[0.32, "糖业丰收", [5,2,0,0]],
+[0.39, "志愿者来投", [0,1,3,0]],
+[0.47, "士兵逃亡", [0,-2,-4,0]]
+];
+var ACTION_BY_ID = {}, ACTION_CATEGORY = {};
+Object.keys(ACTIONS).forEach(function (cat) {
+ACTIONS[cat].forEach(function (a) { ACTION_BY_ID[a.id] = a; ACTION_CATEGORY[a.id] = cat; });
+});
+
+function turnDate(turn) {
+var d = new Date(Date.UTC(1906, 7, 1));
+d.setUTCDate(d.getUTCDate() + (turn - 1) * 10);
+return d;
+}
+function dateStr(turn) {
+var d = turnDate(turn);
+return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2)
++ "-" + ("0" + d.getUTCDate()).slice(-2);
+}
+function isHurricane(turn) {
+var m = turnDate(turn).getUTCMonth() + 1;
+return m >= 6 && m <= 10;
+}
+function upkeep(turn) {
+if (turn >= 66) return [-5,-2,-3,-1];
+if (isHurricane(turn)) return [-4,-2,-2,0];
+return [-4,-1,-2,0];
+}
+
+function freshState() {
+return {
+turn: 1, money: 45, people: 55, army: 30, diplo: 30,
+front: 2,
+mobilizedOriente: false, mobilizedHavana: false, refusedAnnex: false,
+latinContacts: 0, evidencePrep: 0,
+cards: {lay_down: false, mediation: false, ledger: false},
+arrested: false, rescueUsed: false,
+alive: true, deathTurn: null, deathCause: null,
+phase: "main", epilogueStep: 0, epilogueChoice: null,
+epilogueGrade: null, epilogueScore: 0,
+log: ["1906 年 8 月 1 日：自由派起义在即。你是何塞·米格尔·戈麦斯——活过原本的命运，不要被捕、不要被推翻，活到 1909 年美军撤出、你就任总统。"]
+};
+}
+function apply(s, fx) { s.money += fx[0]; s.people += fx[1]; s.army += fx[2]; s.diplo += fx[3]; }
+function clamp(s) {
+s.money = Math.min(100, s.money); s.people = Math.min(100, s.people);
+s.army = Math.min(100, s.army); s.diplo = Math.min(100, s.diplo);
+}
+function totalScore(s) { return s.money + s.people + s.army + s.diplo; }
+function gradeOf(s) {
+var total = totalScore(s), g;
+if (total >= 295) g = 2; else if (total >= 243) g = 1; else g = 0;
+if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) g = Math.max(0, g - 1);
+return ["根基不稳", "勉强稳住", "根基已固"][g];
+}
+
+function cardReady(s, card) {
+if (s.cards[card]) return false;
+if (card === "lay_down")
+return s.mobilizedOriente && s.mobilizedHavana && s.people >= 50 && s.refusedAnnex;
+if (card === "mediation")
+return s.cards.lay_down && s.latinContacts >= 2 && s.money >= 18 && s.people >= 50;
+if (card === "ledger")
+return s.cards.mediation && s.evidencePrep >= 3 && s.front <= 3
+&& s.turn <= 72 && !s.arrested;
+return false;
+}
+function playCard(s, card) {
+if (!cardReady(s, card)) return false;
+s.cards[card] = true;
+if (card === "lay_down") { apply(s, [0,8,8,0]); s.log.unshift("打出「放下武器·保住旗帜」：军事压力减轻，民心 +8、军事 +8。此后每 4 回合可能有新支持者加入。"); }
+if (card === "mediation") { apply(s, [-15,0,20,3]); s.log.unshift("打出「拉美调解」：礼物与给养金钱 −15，拉美国家出面调解，军事 +20、外交 +3，美军补给线受威胁，苦战损失减轻。"); }
+if (card === "ledger") { apply(s, [0,5,5,0]); s.log.unshift("打出隐藏牌「马贡账本」：贪腐证据与曝光渠道就位，民心 +5、军事 +5。审计摊牌那天，占领当局会被迫谈判。"); }
+clamp(s);
+return true;
+}
+
+function die(s, cause) { s.alive = false; s.deathTurn = s.turn; s.deathCause = cause; }
+function battle(s, needGood, needOk, goodFx, okFx, badFx, capitalFloor) {
+if (capitalFloor != null && s.army < capitalFloor) {
+s.arrested = true; die(s, "liberal_collapse"); return "capital";
+}
+if (s.army >= needGood) { apply(s, goodFx); return "good"; }
+if (s.army >= needOk) {
+var fx = okFx.slice();
+if (s.cards.lay_down || s.cards.mediation) fx[2] += 2;
+apply(s, fx); return "ok";
+}
+apply(s, badFx); return "bad";
+}
+
+function runEvent(s, choiceRefuse) {
+var t = s.turn, r;
+if (t === 2) {
+r = battle(s, 44, 34, [0,4,-2,0], [0,-1,-5,0], [0,-3,-8,0]);
+s.log.unshift("自由派起义爆发：" + ({good:"声势大振，民心 +4。", ok:"苦战，民心 −1、军事 −5。", bad:"被政府军压制，民心 −3、军事 −8。"}[r]));
+return "revolt_" + r;
+}
+if (t === 3) {
+if (choiceRefuse) {
+s.refusedAnnex = true; apply(s, [0,3,0,-2]);
+s.log.unshift("你拒绝了美国的吞并/保护国提议：民心 +3、外交 −2。古巴的旗帜不卖。");
+return "refuse_annex";
+}
+die(s, "annexed"); return "annexed";
+}
+if (t === 6) { apply(s, [0,-1,0,-3]); s.log.unshift("帕尔马辞职，塔夫脱临时政府成立，美军登陆占领：民心 −1、外交 −3。"); return "palma_falls"; }
+if (t === 8) { apply(s, [-3,-2,0,-2]); s.log.unshift("查尔斯·马贡就任总督，占领当局接管关税：金钱 −3、民心 −2、外交 −2。"); return "magoon"; }
+if (t === 12) {
+if (s.army < 22 && s.people < 40) {
+s.arrested = true; die(s, "arrested");
+s.log.unshift("解除武装清剿：戈麦斯被捕，自由派群龙无首。");
+return "arrested";
+}
+r = battle(s, 50, 38, [0,4,-3,0], [0,-2,-6,0], [0,-6,-9,0]);
+s.log.unshift("解除武装清剿：" + ({good:"保住骨干，民心 +4。", ok:"苦战，民心 −2、军事 −6。", bad:"被打散，民心 −6、军事 −9。"}[r]));
+return "disarm_" + r;
+}
+if (t === 20) { apply(s, [5,2,0,0]); s.log.unshift("糖业季：金钱 +5、民心 +2。"); return "sugar_season"; }
+if (t === 30) {
+if (s.people >= 55) { apply(s, [0,3,0,2]); s.log.unshift("1907 地方选举试探，自由派占上风：民心 +3、外交 +2。"); return "local_election_good"; }
+apply(s, [0,-3,0,-2]); s.log.unshift("1907 地方选举受挫：民心 −3、外交 −2。"); return "local_election_bad";
+}
+if (t === 42) { apply(s, [-5,-4,-2,0]); s.log.unshift("飓风袭击：金钱 −5、民心 −4、军事 −2。"); return "hurricane"; }
+if (t === 54) {
+r = battle(s, 56, 42, [0,3,-3,0], [0,-2,-6,0], [0,-6,-9,0], 22);
+s.log.unshift("美军换防施压：" + ({good:"顶住了，民心 +3。", ok:"苦战，民心 −2、军事 −6。", bad:"被迫后撤，民心 −6、军事 −9。", capital:"自由派崩溃。"}[r]));
+return "rotation_" + r;
+}
+if (t === 66) {
+if (s.diplo >= 50) { apply(s, [3,3,0,2]); s.log.unshift("1908 大选竞选开打，国际声援涌来：金钱 +3、民心 +3、外交 +2。"); return "campaign_good"; }
+apply(s, [-3,-2,0,0]); s.log.unshift("1908 大选竞选吃紧：金钱 −3、民心 −2。"); return "campaign_hard";
+}
+if (t === 72) {
+if (s.cards.ledger) {
+if (s.army < 18) { s.arrested = true; die(s, "arrested"); return "arrested"; }
+apply(s, [8,8,-2,6]);
+s.log.unshift("马贡账本曝光！占领当局贪腐证据确凿，被迫谈判让步：金钱 +8、民心 +8、军事 −2、外交 +6。");
+return "ledger_exposed";
+}
+var sc = s.army + s.front * 8;
+if (s.front >= 4 && s.army >= 52) {
+apply(s, [0,4,-4,0]);
+s.log.unshift("马贡账目审计摊牌：正面武装对峙顶住了清剿，民心 +4、军事 −4。");
+return "audit_held";
+}
+if (sc >= 92) {
+apply(s, [0,2,-7,0]); s.front = Math.max(0, s.front - 1);
+s.log.unshift("马贡账目审计摊牌：惨胜，营地破损，民心 +2、军事 −7。");
+return "audit_costly";
+}
+apply(s, [0,-7,-8,0]); s.front = Math.max(0, s.front - 1);
+s.log.unshift("审计摊牌溃败，营地被清剿：民心 −7、军事 −8。");
+return "audit_rout";
+}
+if (t === 84) {
+if (s.people >= 45 || s.diplo >= 55) { apply(s, [0,6,0,3]); s.log.unshift("1908 大选：戈麦斯胜选！民心 +6、外交 +3。"); return "election_won"; }
+apply(s, [0,-6,0,-3]); s.log.unshift("1908 大选落败，占领当局扶植的候选人上台：民心 −6、外交 −3。"); return "election_lost";
+}
+if (t === 88) {
+if (s.diplo >= 55) { apply(s, [4,0,0,3]); s.log.unshift("政权交接谈判占上风：金钱 +4、外交 +3。"); return "transition_good"; }
+apply(s, [-3,0,0,0]); s.log.unshift("政权交接被拖延：金钱 −3。"); return "transition_hard";
+}
+if (t === 90) {
+r = battle(s, 54, 42, [0,3,-3,0], [0,-3,-6,0], [0,-6,-9,0], 26);
+s.log.unshift("普拉特修正案最后通牒：" + ({good:"顶住了，民心 +3。", ok:"苦战，民心 −3、军事 −6。", bad:"被迫让步，民心 −6、军事 −9。", capital:"自由派崩溃。"}[r]));
+return "platt_" + r;
+}
+return null;
+}
+
+function checkFail(s) {
+if (!s.alive) return;
+var moneyDead = s.money < 0, peopleDead = s.people <= 0;
+if ((moneyDead || peopleDead) && !s.rescueUsed && s.turn < NUM_TURNS) {
+s.rescueUsed = true;
+if (moneyDead && peopleDead) { s.money = 0; s.people = 1; }
+else if (moneyDead) { s.money = 0; s.people = Math.max(1, s.people - 2); }
+else { s.people = 1; s.money = Math.max(0, s.money - 2); }
+s.log.unshift("绝境求生：向糖业精英与海外古巴人求援，勉强撑过这一关。（一局一次）");
+moneyDead = s.money < 0; peopleDead = s.people <= 0;
+}
+if (moneyDead) die(s, "bankrupt");
+else if (peopleDead) die(s, "people_collapse");
+else if (s.army < 0) die(s, "army_collapse");
+else if (s.diplo < 0) die(s, "diplo_collapse");
+}
+
+function playTurn(s, picks, choiceRefuse, rng) {
+rng = rng || Math.random;
+["internal", "military", "diplo"].forEach(function (cat) {
+var aid = picks[cat];
+if (ACTION_CATEGORY[aid] !== cat) throw new Error("turn " + s.turn + ": " + aid + " is not a " + cat + " action");
+var fx = ACTION_BY_ID[aid].fx.slice();
+if (aid === "sugar_trade" && s.turn >= 8) fx[0] = 5;
+apply(s, fx);
+if (aid === "mobilize_oriente") s.mobilizedOriente = true;
+else if (aid === "mobilize_havana") s.mobilizedHavana = true;
+else if (aid === "fortify_camp") s.front = Math.min(5, s.front + 1);
+else if (aid === "evidence_prep") s.evidencePrep += 1;
+else if (aid === "latin") s.latinContacts += 1;
+else if (aid === "raid_supply") {
+if (rng() < 0.25) { apply(s, [0,0,-5,0]); s.log.unshift("袭扰队被占领军伏击：军事 −5。"); }
+else if (s.cards.mediation) apply(s, [2,0,0,0]);
+} else if (aid === "negotiate") {
+if (rng() < 0.20) { apply(s, [0,0,0,-4]); s.log.unshift("谈判谈崩：外交 −4。"); }
+}
+});
+if (s.cards.lay_down && s.turn % 4 === 0 && rng() < 0.7) apply(s, [0,1,2,0]);
+if (s.cards.mediation && s.turn % 6 === 0) apply(s, [0,0,2,0]);
+apply(s, upkeep(s.turn));
+var roll = rng();
+for (var i = 0; i < SHOCKS.length; i++) {
+if (roll < SHOCKS[i][0]) {
+apply(s, SHOCKS[i][2]);
+s.log.unshift(SHOCKS[i][1] + "：" + fxText(SHOCKS[i][2]));
+break;
+}
+}
+runEvent(s, choiceRefuse);
+checkFail(s);
+clamp(s);
+if (s.alive) {
+s.turn += 1;
+if (s.turn > NUM_TURNS) s.phase = "epilogue";
+}
+}
+
+function epilogue(s, choice) {
+if (choice === "consolidate") return ["全身而退", 0];
+var scale = s.army >= 75 ? 3 : (s.army >= 55 ? 2 : (s.army >= 35 ? 1 : 0));
+if (scale === 0) return ["空手而归", 0];
+var kept;
+if (s.diplo >= 30) kept = scale;
+else if (s.diplo >= 18) kept = Math.max(1, scale - 1);
+else return ["到手又丢了", 0];
+return [{3:"大仇得报", 2:"驱逐主力", 1:"留了个念想"}[kept], kept * 5];
+}
+
+function fxText(fx) {
+var parts = [];
+fx.forEach(function (v, i) { if (v !== 0) parts.push(RES_NAMES[i] + " " + (v > 0 ? "+" : "") + v); });
+return parts.join(" · ") || "无变化";
+}
+
+/* ===== 界面 ===== */
+var state = freshState();
+var picks = {internal: null, military: null, diplo: null};
+var choiceRefuse = true;
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function cardPanel(s) {
+var defs = [
+{id: "lay_down", name: "放下武器·保住旗帜（希望牌）",
+req: "前提：动员东方省 + 动员哈瓦那与西部各一次、民心 ≥50、拒绝美国吞并提议",
+fx: "效果：军事压力减轻，民心 +8、军事 +8；此后每 4 回合可能有新支持者加入"},
+{id: "mediation", name: "拉美调解",
+req: "前提：已有放下武器、联络拉美国家 ≥2 次、金钱 ≥18（礼物与给养）、民心 ≥50",
+fx: "效果：金钱 −15、军事 +20、外交 +3；美军补给线受威胁、苦战损失减轻、持续补给"},
+{id: "ledger", name: "？？？（隐藏牌）",
+req: "线索藏在某个内政行动的说明里。",
+fx: ""}
+];
+var html = '<div class="panel"><h2>卡牌（不占行动点）</h2>';
+defs.forEach(function (d) {
+var played = s.cards[d.id], ready = cardReady(s, d.id);
+var name = d.name, req = d.req, fx = d.fx;
+if (d.id === "ledger" && (ready || played)) {
+name = "马贡账本（隐藏牌）";
+req = "前提：已有拉美调解、秘密搜集账本证据 ≥3 次、正面武装对峙 ≤3（不正面硬抗）、T72 审计摊牌前打出";
+fx = "效果：民心 +5、军事 +5；T72 贪腐证据曝光，占领当局被迫谈判让步";
+}
+html += '<button class="card' + (ready ? " ready" : "") + '" data-card="' + d.id + '"'
++ (ready ? "" : " disabled") + '>'
++ (played ? "✓ 已打出：" : "") + esc(name)
++ '<span class="fx">' + esc(req) + (fx ? "<br>" + esc(fx) : "") + "</span></button>";
+});
+return html + "</div>";
+}
+
+function render() {
+var s = state, html = "";
+var res = [s.money, s.people, s.army, s.diplo];
+html += '<div class="hud">';
+res.forEach(function (v, i) {
+html += '<div class="res' + (v < 20 ? " low" : "") + '"><div class="label">'
++ RES_NAMES[i] + '</div><div class="val">' + v + '</div>'
++ '<div class="bar"><div style="width:' + Math.max(0, Math.min(100, v)) + '%"></div></div></div>';
+});
+html += "</div>";
+
+var causes = {
+bankrupt: "资金断裂，自由派垮台", people_collapse: "民心崩溃，戈麦斯被推翻",
+army_collapse: "民兵瓦解，国家被占领", diplo_collapse: "外交孤立，无人承认自由派",
+arrested: "戈麦斯被占领当局逮捕", liberal_collapse: "自由派崩溃，哈瓦那陷落",
+annexed: "你接受了美国吞并，古巴旗帜降下"
+};
+
+if (!s.alive) {
+html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>"
++ "<p>" + (causes[s.deathCause] || s.deathCause) + "。</p>"
++ "<p>终局四项：" + s.money + " / " + s.people + " / " + s.army
++ " / " + s.diplo + "，合计 " + totalScore(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button></div>';
+} else if (s.phase === "epilogue") {
+html += '<div class="meta">主线通关：1909 年 1 月 28 日戈麦斯就任总统，美军撤出古巴。合计 '
++ totalScore(s) + " 分，评级 " + gradeOf(s)
++ "（评级线 295 / 243，短板只降一档）</div>";
+if (s.epilogueStep === 0) {
+html += '<div class="panel"><h2>复仇尾声 T93：驱逐美国军官团</h2>'
++ "<p>这是通关后的复仇尾声（T93–T96，在美军撤出之后），一次决断，不做第二段完整战役。"
++ "残留的美国军官团还在哈瓦那港赖着不走。军事定驱逐规模（≥75 全部驱逐、≥55 驱逐主力、≥35 小胜），"
++ "外交定能不能保住成果（≥30 全留、≥18 少留一档、&lt;18 到手又丢）。</p>"
++ '<button class="card" data-epi="expel">驱逐美国军官团，复仇</button>'
++ '<button class="card" data-epi="consolidate">巩固新政府，全身而退'
++ '<span class="fx">尾声评级单独记「全身而退」</span></button></div>';
+} else {
+var steps = [
+"T94：总统令下，港口戒严，军官团被限时离境。",
+"T95：美舰在港外徘徊，拉美使节出面见证。",
+"T96：最后一批军官登船，古巴旗帜在莫罗城堡升起。"
+];
+html += '<div class="panel"><h2>复仇尾声</h2><p>' + steps[s.epilogueStep - 1] + "</p>";
+if (s.epilogueStep < 3) {
+html += '<button class="big" id="epiNext">继续</button>';
+} else {
+html += "<p>尾声评级：" + s.epilogueGrade + "，尾声分 " + s.epilogueScore
++ "（不计入主线评级）。主线合计 " + totalScore(s) + "，评级 " + gradeOf(s) + "。</p>"
++ '<button class="big" id="restart">再来一局</button>';
+}
+html += "</div>";
+}
+} else {
+html += '<div class="meta">第 ' + s.turn + " / " + NUM_TURNS + " 回合 · " + dateStr(s.turn)
++ " · 正面武装对峙 " + s.front + "/5 · 账本证据 " + s.evidencePrep + " 份"
++ " · 联络拉美 " + s.latinContacts + " 次"
++ (s.rescueUsed ? " · 绝境求生已用" : " · 绝境求生可用一次")
++ "<br>每回合内政 + 军事 + 外交各选 1 个。占领期消耗：" + fxText(upkeep(s.turn)) + "。</div>";
+if (s.turn === 3) {
+html += '<div class="panel choice"><h2>美国的提议</h2>'
++ "<p>美方提出：接受吞并/保护国地位，换取停火与自治。</p>"
++ '<button class="card' + (choiceRefuse ? " selected" : "") + '" data-choice="refuse">拒绝：古巴的旗帜不卖<span class="fx">民心 +3、外交 −2（放下武器牌的前提）</span></button>'
++ '<button class="card' + (!choiceRefuse ? " selected" : "") + '" data-choice="accept">接受：吞并换和平<span class="fx">直接输掉这一关</span></button></div>';
+}
+html += cardPanel(s);
+Object.keys(ACTIONS).forEach(function (cat) {
+html += '<div class="panel"><h2>' + CAT_NAMES[cat] + "（选 1）</h2>"
++ '<div class="actions">';
+ACTIONS[cat].forEach(function (a) {
+html += '<button data-cat="' + cat + '" data-action="' + a.id + '"'
++ (picks[cat] === a.id ? ' class="selected"' : "") + ">"
++ esc(a.name) + '<span class="fx">' + fxText(a.fx)
++ (a.note ? "<br>" + esc(a.note) : "") + "</span></button>";
+});
+html += "</div></div>";
+});
+var ready = picks.internal && picks.military && picks.diplo;
+html += '<button class="big" id="endTurn"' + (ready ? "" : " disabled")
++ ">结束第 " + s.turn + " 回合</button>"
++ '<div class="small" style="margin:6px 0 10px">输：金钱 &lt;0、民心 ≤0、军事 &lt;0、外交 &lt;0、T12 戈麦斯被捕。绝境求生一局一次（T92 禁用），只救金钱/民心崩盘。</div>';
+}
+
+html += '<div class="panel"><h2>战报</h2><div class="log">'
++ s.log.map(function (line) { return "<div>" + esc(line) + "</div>"; }).join("")
++ "</div></div>";
+document.getElementById("app").innerHTML = html;
+bind();
+}
+
+function bind() {
+var app = document.getElementById("app");
+app.querySelectorAll("[data-action]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+picks[btn.getAttribute("data-cat")] = btn.getAttribute("data-action");
+render();
+});
+});
+app.querySelectorAll("[data-card]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+playCard(state, btn.getAttribute("data-card"));
+render();
+});
+});
+app.querySelectorAll("[data-choice]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+choiceRefuse = btn.getAttribute("data-choice") === "refuse";
+render();
+});
+});
+var end = document.getElementById("endTurn");
+if (end) end.addEventListener("click", function () {
+playTurn(state, picks, choiceRefuse);
+picks = {internal: null, military: null, diplo: null};
+render();
+window.scrollTo(0, 0);
+});
+var restart = document.getElementById("restart");
+if (restart) restart.addEventListener("click", function () {
+state = freshState();
+picks = {internal: null, military: null, diplo: null};
+choiceRefuse = true;
+render();
+window.scrollTo(0, 0);
+});
+app.querySelectorAll("[data-epi]").forEach(function (btn) {
+btn.addEventListener("click", function () {
+state.epilogueChoice = btn.getAttribute("data-epi");
+var r = epilogue(state, state.epilogueChoice);
+state.epilogueGrade = r[0]; state.epilogueScore = r[1];
+state.epilogueStep = 1;
+render();
+});
+});
+var next = document.getElementById("epiNext");
+if (next) next.addEventListener("click", function () {
+state.epilogueStep += 1;
+render();
+});
+}
+
+if (typeof document !== "undefined") render();
+if (typeof module !== "undefined" && module.exports) {
+module.exports = {
+freshState: freshState, playTurn: playTurn, playCard: playCard,
+cardReady: cardReady, gradeOf: gradeOf, epilogue: epilogue,
+ACTIONS: ACTIONS, NUM_TURNS: NUM_TURNS, totalScore: totalScore
+};
+}
+</script>
+</body>
+</html>
