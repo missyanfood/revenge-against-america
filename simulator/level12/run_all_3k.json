@@ -1,0 +1,446 @@
+{
+  "games_per_strategy": 3000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 3000,
+      "survived": 1167,
+      "survival_rate": 0.389,
+      "death_causes": {
+        "people_collapse": 1469,
+        "bankrupt": 354,
+        "government_collapse": 4,
+        "diplo_collapse": 5,
+        "army_collapse": 1
+      },
+      "median_death_turn": 82,
+      "card_rates": {
+        "guard": 0.9983,
+        "scud": 0.9837,
+        "oil": 0.9587
+      },
+      "card_rates_survivors": {
+        "guard": 1.0,
+        "scud": 0.9871,
+        "oil": 1.0
+      },
+      "actions_in_survivors": [
+        "arab",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "oil_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 146.4,
+      "survivor_total_max": 235,
+      "survivor_final_mean": {
+        "money": 16.3,
+        "people": 21.9,
+        "army": 51.2,
+        "diplo": 57.1
+      },
+      "rescue_rate": 0.7273,
+      "epilogue_grades": {
+        "全身而退": 250,
+        "留了个念想": 473,
+        "俘获主力": 360,
+        "到手又丢了": 55,
+        "大仇得报": 29
+      }
+    },
+    {
+      "strategy": "guard_first",
+      "games": 3000,
+      "survived": 1106,
+      "survival_rate": 0.3687,
+      "death_causes": {
+        "bankrupt": 812,
+        "people_collapse": 1070,
+        "diplo_collapse": 6,
+        "army_collapse": 1,
+        "government_collapse": 5
+      },
+      "median_death_turn": 83.0,
+      "card_rates": {
+        "guard": 0.9983,
+        "scud": 0.982,
+        "oil": 0.958
+      },
+      "card_rates_survivors": {
+        "guard": 1.0,
+        "scud": 0.9955,
+        "oil": 1.0
+      },
+      "actions_in_survivors": [
+        "arab",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "oil_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 146.3,
+      "survivor_total_max": 232,
+      "survivor_final_mean": {
+        "money": 14.7,
+        "people": 23.9,
+        "army": 51.2,
+        "diplo": 56.4
+      },
+      "rescue_rate": 0.7693,
+      "epilogue_grades": {
+        "俘获主力": 310,
+        "留了个念想": 482,
+        "到手又丢了": 66,
+        "全身而退": 210,
+        "大仇得报": 38
+      }
+    },
+    {
+      "strategy": "front_fortress",
+      "games": 3000,
+      "survived": 860,
+      "survival_rate": 0.2867,
+      "death_causes": {
+        "people_collapse": 2012,
+        "bankrupt": 110,
+        "government_collapse": 3,
+        "diplo_collapse": 12,
+        "army_collapse": 3
+      },
+      "median_death_turn": 82.0,
+      "card_rates": {
+        "guard": 0.9977,
+        "scud": 0.975,
+        "oil": 0.0
+      },
+      "card_rates_survivors": {
+        "guard": 1.0,
+        "scud": 0.993,
+        "oil": 0.0
+      },
+      "actions_in_survivors": [
+        "arab",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "oil_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 134.2,
+      "survivor_total_max": 244,
+      "survivor_final_mean": {
+        "money": 16.8,
+        "people": 17.1,
+        "army": 53.4,
+        "diplo": 46.9
+      },
+      "rescue_rate": 0.7547,
+      "epilogue_grades": {
+        "俘获主力": 199,
+        "大仇得报": 24,
+        "留了个念想": 440,
+        "到手又丢了": 97,
+        "全身而退": 100
+      }
+    },
+    {
+      "strategy": "tech_rush",
+      "games": 3000,
+      "survived": 887,
+      "survival_rate": 0.2957,
+      "death_causes": {
+        "people_collapse": 1986,
+        "bankrupt": 108,
+        "army_collapse": 2,
+        "government_collapse": 5,
+        "diplo_collapse": 12
+      },
+      "median_death_turn": 83,
+      "card_rates": {
+        "guard": 0.9957,
+        "scud": 0.951,
+        "oil": 0.0
+      },
+      "card_rates_survivors": {
+        "guard": 1.0,
+        "scud": 0.9718,
+        "oil": 0.0
+      },
+      "actions_in_survivors": [
+        "arab",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "oil_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 139.2,
+      "survivor_total_max": 221,
+      "survivor_final_mean": {
+        "money": 16.6,
+        "people": 18.1,
+        "army": 54.1,
+        "diplo": 50.4
+      },
+      "rescue_rate": 0.7383,
+      "epilogue_grades": {
+        "全身而退": 103,
+        "留了个念想": 451,
+        "俘获主力": 244,
+        "到手又丢了": 64,
+        "大仇得报": 25
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 3000,
+      "survived": 1363,
+      "survival_rate": 0.4543,
+      "death_causes": {
+        "people_collapse": 1150,
+        "bankrupt": 451,
+        "diplo_collapse": 20,
+        "government_collapse": 11,
+        "army_collapse": 5
+      },
+      "median_death_turn": 83,
+      "card_rates": {
+        "guard": 0.9973,
+        "scud": 0.9863,
+        "oil": 0.963
+      },
+      "card_rates_survivors": {
+        "guard": 1.0,
+        "scud": 0.9927,
+        "oil": 1.0
+      },
+      "actions_in_survivors": [
+        "arab",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "oil_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 138.9,
+      "survivor_total_max": 234,
+      "survivor_final_mean": {
+        "money": 16.0,
+        "people": 23.3,
+        "army": 47.2,
+        "diplo": 52.4
+      },
+      "rescue_rate": 0.689,
+      "epilogue_grades": {
+        "全身而退": 384,
+        "留了个念想": 539,
+        "俘获主力": 298,
+        "大仇得报": 19,
+        "到手又丢了": 123
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 3000,
+      "survived": 575,
+      "survival_rate": 0.1917,
+      "death_causes": {
+        "people_collapse": 2122,
+        "bankrupt": 299,
+        "diplo_collapse": 4
+      },
+      "median_death_turn": 80,
+      "card_rates": {
+        "guard": 0.9973,
+        "scud": 0.976,
+        "oil": 0.0
+      },
+      "card_rates_survivors": {
+        "guard": 1.0,
+        "scud": 0.9913,
+        "oil": 0.0
+      },
+      "actions_in_survivors": [
+        "arab",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "oil_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 15,
+      "survivor_total_mean": 138.2,
+      "survivor_total_max": 238,
+      "survivor_final_mean": {
+        "money": 15.4,
+        "people": 15.3,
+        "army": 56.5,
+        "diplo": 51.0
+      },
+      "rescue_rate": 0.858,
+      "epilogue_grades": {
+        "俘获主力": 198,
+        "留了个念想": 272,
+        "全身而退": 43,
+        "到手又丢了": 47,
+        "大仇得报": 15
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "army_collapse": 98,
+        "people_collapse": 2759,
+        "bankrupt": 142,
+        "government_collapse": 1
+      },
+      "median_death_turn": 56.0,
+      "card_rates": {
+        "guard": 0.0,
+        "scud": 0.0,
+        "oil": 0.0
+      },
+      "card_rates_survivors": {
+        "guard": null,
+        "scud": null,
+        "oil": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.9773,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 3000,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 2691,
+        "surrendered": 309
+      },
+      "median_death_turn": 8.0,
+      "card_rates": {
+        "guard": 0.2007,
+        "scud": 0.0033,
+        "oil": 0.0123
+      },
+      "card_rates_survivors": {
+        "guard": null,
+        "scud": null,
+        "oil": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.897,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "guard_first",
+      "front_fortress",
+      "tech_rush",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 18000,
+    "survived": 5958,
+    "survival_rate": 0.331,
+    "card_rates": {
+      "guard": 0.9974,
+      "scud": 0.9757,
+      "oil": 0.48
+    },
+    "actions_in_survivors": [
+      "arab",
+      "drill",
+      "fortify",
+      "industry",
+      "intel",
+      "mobilize_north",
+      "mobilize_south",
+      "negotiate",
+      "oil_prep",
+      "raid_supply",
+      "relief",
+      "soviet",
+      "tax",
+      "un",
+      "upgrade"
+    ],
+    "action_count_in_survivors": 15
+  }
+}
