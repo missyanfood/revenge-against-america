@@ -119,10 +119,11 @@ g.check_fail()
 check("rescue does not save army", not g.alive)
 
 # 评级线 295/243（最优 347 x 85%/70%），短板降一档
-check("grade high", sim.grade(295, 50, 50, 50, 50) == "根基已固")
-check("grade mid", sim.grade(243, 50, 50, 50, 50) == "勉强稳住")
-check("grade low", sim.grade(242, 50, 50, 50, 50) == "根基不稳")
-check("grade short-board", sim.grade(295, 50, 50, 50, 10) == "勉强稳住")
+check("grade high", sim.grade(334, 50, 50, 50, 50) == "根基已固")
+check("grade high-1", sim.grade(333, 50, 50, 50, 50) == "勉强稳住")
+check("grade mid", sim.grade(275, 50, 50, 50, 50) == "勉强稳住")
+check("grade low", sim.grade(274, 50, 50, 50, 50) == "根基不稳")
+check("grade short-board", sim.grade(334, 50, 50, 50, 10) == "勉强稳住")
 
 # 尾声：军事定规模，外交定保住（>=30 全保，>=18 少一档，<18 到手又丢了）
 g = fresh(army=80, diplo=40)
@@ -147,6 +148,63 @@ except ValueError:
 for strategy in sim.REASONABLE + ["no_cards", "random"]:
     r = sim.run_game(strategy, 7)
     check(f"smoke {strategy}", isinstance(r["survived"], bool))
+
+
+# ---- 行动随回合变化（复制第 1 关 v2.8）test_v25_turn_varying_actions
+check("tobacco_smuggling locked before unlock", not sim.action_unlocked("tobacco_smuggling", 29))
+check("tobacco_smuggling unlock boundary", sim.action_unlocked("tobacco_smuggling", 30))
+check("tobacco_smuggling unlocked later", sim.action_unlocked("tobacco_smuggling", 92))
+check("spanish_exiles locked before unlock", not sim.action_unlocked("spanish_exiles", 53))
+check("spanish_exiles unlock boundary", sim.action_unlocked("spanish_exiles", 54))
+check("spanish_exiles unlocked later", sim.action_unlocked("spanish_exiles", 92))
+check("patrol open before lock", sim.action_unlocked("patrol", 41))
+check("patrol lock boundary", not sim.action_unlocked("patrol", 42))
+check("patrol locked end", not sim.action_unlocked("patrol", 45))
+check("patrol reopen boundary", sim.action_unlocked("patrol", 46))
+check("raid_supply fx before window", sim.effective_fx("raid_supply", 53) == [3, -1, 2, -2])
+check("raid_supply fx boundary", sim.effective_fx("raid_supply", 54) == [2, -1, 2, -2])
+check("raid_supply fx after window", sim.effective_fx("raid_supply", 68) == [3, -1, 2, -2])
+check("drill fx before window", sim.effective_fx("drill", 65) == [-3, 0, 4, 0])
+check("drill fx boundary", sim.effective_fx("drill", 66) == [-3, 0, 3, 0])
+check("drill fx after window", sim.effective_fx("drill", 78) == [-3, 0, 4, 0])
+check("arms_cache fx before window", sim.effective_fx("arms_cache", 71) == [-6, 0, 5, 0])
+check("arms_cache fx boundary", sim.effective_fx("arms_cache", 72) == [-7, 0, 5, 0])
+check("arms_cache fx after window", sim.effective_fx("arms_cache", 84) == [-6, 0, 5, 0])
+check("raid_supply name before", sim.action_display_name("raid_supply", 53) == "袭扰占领军补给线")
+check("raid_supply name in window", sim.action_display_name("raid_supply", 54) == "袭扰换防车队")
+check("raid_supply name after", sim.action_display_name("raid_supply", 68) == "袭扰占领军补给线")
+check("drill name before", sim.action_display_name("drill", 65) == "操练自由派民兵")
+check("drill name in window", sim.action_display_name("drill", 66) == "大选民兵整训")
+check("drill name after", sim.action_display_name("drill", 78) == "操练自由派民兵")
+check("arms_cache name before", sim.action_display_name("arms_cache", 71) == "秘密军火储备")
+check("arms_cache name in window", sim.action_display_name("arms_cache", 72) == "审计后军火储备")
+check("arms_cache name after", sim.action_display_name("arms_cache", 84) == "秘密军火储备")
+frozen = all(
+    sim.action_unlocked(a["id"], t) == (a["id"] not in sim.ACTION_UNLOCK_TURN)
+    and sim.effective_fx(a["id"], t) == list(a["fx"]) or a["id"] in ['sugar_trade']
+    for t in (1, 12) for cat in sim.ACTIONS.values() for a in cat
+    if a["id"] not in ['sugar_trade'])
+check("chapter1 frozen", frozen)
+check("card prereq never locked", all(
+    sim.action_unlocked(aid, t)
+    for aid in ['mobilize_oriente', 'mobilize_havana', 'latin', 'evidence_prep']
+    for t in range(1, 93)))
+check("each column >=3 options", all(
+    sum(1 for a in acts if sim.action_unlocked(a["id"], t)) >= 3
+    for t in range(1, 93) for acts in sim.ACTIONS.values()))
+check("tobacco_smuggling weaker than sugar_trade", all(
+    x <= y for x, y in zip(sim.effective_fx("tobacco_smuggling", 30),
+                           sim.effective_fx("sugar_trade", 30))))
+check("spanish_exiles weaker than press", all(
+    x <= y for x, y in zip(sim.effective_fx("spanish_exiles", 54),
+                           sim.effective_fx("press", 54))))
+g = fresh(21); g.turn = 42
+try:
+    g.play_turn({'internal': 'relief', 'military': 'patrol', 'diplo': 'negotiate'})
+    check("locked action raises", False)
+except ValueError:
+    check("locked action raises", True)
+check("chapter names", sim.chapter_of(1) == "起义与占领" and sim.chapter_of(92) == "审计摊牌与就职")
 
 print()
 if FAILED:

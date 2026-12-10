@@ -48,6 +48,7 @@ ACTIONS = {
         {"id": "mobilize_havana", "name": "动员哈瓦那与西部",   "fx": (-4, 1, 3, 0)},
         {"id": "sugar_trade",     "name": "糖业与烟草贸易",     "fx": (7, 0, 0, -1)},
         {"id": "evidence_prep",   "name": "秘密搜集账本证据",   "fx": (-5, 0, 0, 0)},
+        {"id": "tobacco_smuggling", "name": "烟草走私", "fx": (1, -3, 0, -3)},  # 新增 T30 解锁
     ],
     "military": [
         {"id": "drill",        "name": "操练自由派民兵",   "fx": (-3, 0, 4, 0)},
@@ -62,6 +63,7 @@ ACTIONS = {
         {"id": "negotiate",  "name": "与马贡当局谈判",     "fx": (2, -1, 0, 3)},
         {"id": "church",     "name": "争取教会与糖业精英", "fx": (-2, 3, 0, 2)},
         {"id": "press",      "name": "国际舆论与报界",     "fx": (-3, 1, 0, 2)},
+        {"id": "spanish_exiles", "name": "联络西班牙侨民", "fx": (-4, 0, 0, 1)},  # 新增 T54 解锁
     ],
 }
 ACTION_BY_ID = {a["id"]: a for cat in ACTIONS.values() for a in cat}
@@ -80,6 +82,68 @@ CARD_NAMES = {
     "mediation": "拉美调解",
     "ledger": "马贡账本（隐藏牌）",
 }
+
+# ------------------------------------------------- 行动随回合变化（复制第 1 关 v2.8）
+CHAPTERS = [
+    (1, 12, "起义与占领"),
+    (13, 29, "占领初期与糖业季"),
+    (30, 53, "地方选举与飓风"),
+    (54, 71, "换防施压与大选前夜"),
+    (72, 92, "审计摊牌与就职"),
+]
+ACTION_UNLOCK_TURN = {
+    "tobacco_smuggling": 30,  # 地方选举与占领管制下，烟草走私兴起
+    "spanish_exiles": 54,  # 换防施压期，西班牙侨民与糖业圈成为外交后备
+}
+ACTION_LOCK_WINDOWS = {
+    "patrol": (42, 45),  # 飓风袭击，乡村道路中断巡逻停摆
+}
+ACTION_FX_WINDOWS = {
+    "raid_supply": (54, 67, 0, -1),  # 美军换防车队护卫加强，袭扰战利品减少,
+    "drill": (66, 77, 2, -1),  # 大选竞选期民兵忙于助选，整训效果打折,
+    "arms_cache": (72, 83, 0, -1),  # 审计摊牌后军火渠道被盯紧，储备成本上升,
+}
+ACTION_RENAME_WINDOWS = {
+    "raid_supply": (54, 67, "袭扰换防车队"),
+    "drill": (66, 77, "大选民兵整训"),
+    "arms_cache": (72, 83, "审计后军火储备"),
+}
+
+
+def chapter_of(turn):
+    for lo, hi, name in CHAPTERS:
+        if lo <= turn <= hi:
+            return name
+    return ""
+
+
+def action_unlocked(action_id, turn, state=None):
+    unlock = ACTION_UNLOCK_TURN.get(action_id)
+    if unlock is not None and turn < unlock:
+        return False
+    lock = ACTION_LOCK_WINDOWS.get(action_id)
+    if lock is not None and lock[0] <= turn <= lock[1]:
+        return False
+    return True
+
+
+def action_display_name(action_id, turn):
+    rename = ACTION_RENAME_WINDOWS.get(action_id)
+    if rename is not None and rename[0] <= turn <= rename[1]:
+        return rename[2]
+    return ACTION_BY_ID[action_id]["name"]
+
+
+def effective_fx(action_id, turn):
+    """返回基础 fx 的副本再改窗口差额（一个数字）。"""
+    fx = list(ACTION_BY_ID[action_id]["fx"])
+    if action_id == "sugar_trade" and turn >= 8:
+        fx[0] = 5  # 基线规则（非本次改动）
+    window = ACTION_FX_WINDOWS.get(action_id)
+    if window is not None and window[0] <= turn <= window[1]:
+        fx[window[2]] += window[3]
+    return fx
+
 
 
 def turn_date(turn):
@@ -351,11 +415,10 @@ class Game:
             aid = picks[cat]
             if ACTION_CATEGORY.get(aid) != cat:
                 raise ValueError(f"turn {self.turn}: {aid} is not a {cat} action")
+            if not action_unlocked(aid, self.turn, self):
+                raise ValueError(f"turn {self.turn}: {aid} is locked")
             self.action_counts[aid] += 1
-            fx = list(ACTION_BY_ID[aid]["fx"])
-            # 占领当局关税管制后（T8 起）糖业收益下降
-            if aid == "sugar_trade" and self.turn >= 8:
-                fx[0] = 5
+            fx = effective_fx(aid, self.turn)
             self.apply(tuple(fx))
             if aid == "mobilize_oriente":
                 self.mobilized_oriente = True
@@ -419,7 +482,7 @@ class Game:
         return (grade, score)
 
 
-def grade(total, money, people, army, diplo, lines=(295, 243)):
+def grade(total, money, people, army, diplo, lines=(334, 275)):
     """评级线按系列方法定：低噪声近最优最高合计的 85%/70%。
     lines 在平衡验证后填入。短板只降一档。"""
     hi, lo = lines
@@ -462,9 +525,9 @@ def choose_actions(game, persona, rng):
     for cat, acts in ACTIONS.items():
         best, best_score = None, None
         for a in acts:
-            fx = list(a["fx"])
-            if a["id"] == "sugar_trade" and game.turn >= 8:
-                fx[0] = 5
+            if not action_unlocked(a["id"], game.turn, game):
+                continue
+            fx = effective_fx(a["id"], game.turn)
             score = sum(weights[i] * fx[i] for i in range(4))
             if cfg["cards"] and game.turn <= 12:
                 if a["id"] == "mobilize_oriente" and not game.mobilized_oriente:
@@ -498,8 +561,9 @@ def run_game(strategy, seed):
     game = Game(rng)
     while game.alive and game.turn <= NUM_TURNS:
         if strategy == "random":
-            picks = {cat: rng.choice(acts)["id"]
-                     for cat, acts in ACTIONS.items()}
+            picks = {cat: rng.choice(
+                [a for a in acts if action_unlocked(a["id"], game.turn, game)])["id"]
+                for cat, acts in ACTIONS.items()}
             for card in ("lay_down", "mediation", "ledger"):
                 if game.card_ready(card) and rng.random() < 0.5:
                     game.play_card(card)
@@ -531,8 +595,9 @@ def run_game(strategy, seed):
     return result
 
 
-def summarize(strategy, games, seed0):
-    results = [run_game(strategy, seed0 + i) for i in range(games)]
+def summarize(strategy, games, seed0, results=None):
+    if results is None:
+        results = [run_game(strategy, seed0 + i) for i in range(games)]
     survivors = [r for r in results if r["survived"]]
     deaths = [r for r in results if not r["survived"]]
     surv_actions = Counter()
