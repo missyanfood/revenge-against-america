@@ -64,7 +64,8 @@ internal: [
 {id:"relief", name:"后方赈济与重建", fx:[-6,7,0,0]},
 {id:"mobilize_north", name:"动员北方各道", fx:[-3,-1,4,0]},
 {id:"mobilize_south", name:"动员南方游击区", fx:[-4,1,3,0]},
-{id:"industry", name:"战时工业与矿产", fx:[6,0,0,-1], note:"T9 轰炸工业区后金钱只 +3"}
+{id:"industry", name:"战时工业与矿产", fx:[6,0,0,-1], note:"T9 轰炸工业区后金钱只 +3"},
+{id:"mineral_smuggling", name:"矿产走私", fx:[1,-3,0,-3], note:"T39 解锁"}
 ],
 military: [
 {id:"drill", name:"整训人民军", fx:[-3,0,4,0]},
@@ -78,7 +79,8 @@ diplo: [
 {id:"soviet", name:"争取苏联援助", fx:[-3,0,1,3]},
 {id:"negotiate", name:"停战谈判试探", fx:[2,-1,0,3], note:"20% 谈崩外交 −4"},
 {id:"un", name:"联合国舆论战", fx:[-3,1,0,2]},
-{id:"intel", name:"情报网", fx:[-3,0,1,2]}
+{id:"intel", name:"情报网", fx:[-3,0,1,2]},
+{id:"neutral_observers", name:"联络中立国观察员", fx:[-4,0,0,1], note:"T70 解锁"}
 ]
 };
 var CAT_NAMES = {internal:"内政", military:"军事", diplo:"外交"};
@@ -94,6 +96,37 @@ var ACTION_BY_ID = {}, ACTION_CATEGORY = {};
 Object.keys(ACTIONS).forEach(function (cat) {
 ACTIONS[cat].forEach(function (a) { ACTION_BY_ID[a.id] = a; ACTION_CATEGORY[a.id] = cat; });
 });
+
+/* 行动随回合变化（复制第 1 关 v2.8，与 sim.py 同名函数同数值） */
+var CHAPTERS = [[1, 16, "开战与长津湖"], [17, 38, "反攻与谈判前"], [39, 69, "停战谈判与阵地拉锯"], [70, 99, "舆论战与战俘僵局"], [100, 113, "破裂危机与停战"]];
+var ACTION_UNLOCK_TURN = {"mineral_smuggling": 39, "neutral_observers": 70};
+var ACTION_LOCK_WINDOWS = {"un": [85, 88]};
+var ACTION_FX_WINDOWS = {"raid_supply": [100, 109, 0, -1]};
+var ACTION_RENAME_WINDOWS = {"raid_supply": [100, 109, "停战前袭扰"]};
+function chapterOf(turn) {
+for (var i = 0; i < CHAPTERS.length; i++)
+if (turn >= CHAPTERS[i][0] && turn <= CHAPTERS[i][1]) return CHAPTERS[i][2];
+return "";
+}
+function actionUnlocked(actionId, turn, state) {
+var unlock = ACTION_UNLOCK_TURN[actionId];
+if (unlock !== undefined && turn < unlock) return false;
+var lock = ACTION_LOCK_WINDOWS[actionId];
+if (lock && turn >= lock[0] && turn <= lock[1]) return false;
+return true;
+}
+function actionDisplayName(actionId, turn) {
+var rename = ACTION_RENAME_WINDOWS[actionId];
+if (rename && turn >= rename[0] && turn <= rename[1]) return rename[2];
+return ACTION_BY_ID[actionId].name;
+}
+function effectiveFx(actionId, turn) {
+var fx = ACTION_BY_ID[actionId].fx.slice();
+if (actionId === "industry" && turn >= 9) fx[0] = 3;
+var w = ACTION_FX_WINDOWS[actionId];
+if (w && turn >= w[0] && turn <= w[1]) fx[w[2]] += w[3];
+return fx;
+}
 
 function turnDate(turn) {
 var d = new Date(Date.UTC(1950, 5, 24));
@@ -138,7 +171,7 @@ function totalScore(s) { return s.money + s.people + s.army + s.diplo; }
 function effectiveArmy(s) { return s.army + s.tech * 2; }
 function gradeOf(s) {
 var total = totalScore(s), g;
-if (total >= 288) g = 2; else if (total >= 237) g = 1; else g = 0;
+if (total >= 337) g = 2; else if (total >= 277) g = 1; else g = 0;
 if (s.money < 1 || s.people < 20 || s.army < 20 || s.diplo < 20) g = Math.max(0, g - 1);
 return ["根基不稳", "勉强稳住", "根基已固"][g];
 }
@@ -307,8 +340,8 @@ rng = rng || Math.random;
 ["internal", "military", "diplo"].forEach(function (cat) {
 var aid = picks[cat];
 if (ACTION_CATEGORY[aid] !== cat) throw new Error("turn " + s.turn + ": " + aid + " is not a " + cat + " action");
-var fx = ACTION_BY_ID[aid].fx.slice();
-if (aid === "industry" && s.turn >= 9) fx[0] = 3;
+if (!actionUnlocked(aid, s.turn, s)) throw new Error("turn " + s.turn + ": " + aid + " is locked");
+var fx = effectiveFx(aid, s.turn);
 if (aid === "upgrade" && s.tech >= 3) fx = [-3,0,3,0];
 apply(s, fx);
 if (aid === "mobilize_north") s.mobilizedNorth = true;
@@ -439,7 +472,7 @@ html += '<div class="panel end"><h2>战败：第 ' + s.deathTurn + " 回合</h2>
 } else if (s.phase === "epilogue") {
 html += '<div class="meta">主线通关：1953 年 7 月 27 日停战协定签署，平壤与统治者 intact。合计 '
 + totalScore(s) + " 分，评级 " + gradeOf(s)
-+ "（评级线 288 / 237，短板只降一档）</div>";
++ "（评级线 337 / 277，短板只降一档）</div>";
 if (s.epilogueStep === 0) {
 html += '<div class="panel"><h2>复仇尾声 T114：收复汉城</h2>'
 + "<p>这是通关后的复仇尾声（T114–T117，在停战之后），一次决断，不做第二段完整战役。"
@@ -465,7 +498,7 @@ html += "<p>尾声评级：" + s.epilogueGrade + "，尾声分 " + s.epilogueSco
 html += "</div>";
 }
 } else {
-html += '<div class="meta">第 ' + s.turn + " / " + NUM_TURNS + " 回合 · " + dateStr(s.turn)
+html += '<div class="meta">第 ' + s.turn + " / " + NUM_TURNS + " 回合 · " + chapterOf(s.turn) + " · " + dateStr(s.turn)
 + " · 正面防线 " + s.front + "/5 · 山地伏击准备 " + s.ambushPrep + " 次"
 + " · 科技 " + s.tech + "/3（有效军事 " + effectiveArmy(s) + "）"
 + " · 联络中国 " + s.chinaContacts + " 次"
@@ -483,13 +516,14 @@ Object.keys(ACTIONS).forEach(function (cat) {
 html += '<div class="panel"><h2>' + CAT_NAMES[cat] + "（选 1）</h2>"
 + '<div class="actions">';
 ACTIONS[cat].forEach(function (a) {
-var name = a.name;
+if (!actionUnlocked(a.id, s.turn, s)) return;
+var name = actionDisplayName(a.id, s.turn);
 if (a.id === "upgrade") {
 name = s.tech < 3 ? "军事升级：" + TECH_NAMES[s.tech] : "军事升级（科技已满级）";
 }
 html += '<button data-cat="' + cat + '" data-action="' + a.id + '"'
 + (picks[cat] === a.id ? ' class="selected"' : "") + ">"
-+ esc(name) + '<span class="fx">' + fxText(a.fx)
++ esc(name) + '<span class="fx">' + fxText(effectiveFx(a.id, s.turn))
 + (a.note ? "<br>" + esc(a.note) : "") + "</span></button>";
 });
 html += "</div></div>";
@@ -564,7 +598,7 @@ module.exports = {
 freshState: freshState, playTurn: playTurn, playCard: playCard,
 cardReady: cardReady, gradeOf: gradeOf, epilogue: epilogue,
 ACTIONS: ACTIONS, NUM_TURNS: NUM_TURNS, totalScore: totalScore,
-effectiveArmy: effectiveArmy
+effectiveArmy: effectiveArmy, actionUnlocked: actionUnlocked, actionDisplayName: actionDisplayName, effectiveFx: effectiveFx, chapterOf: chapterOf
 };
 }
 </script>
