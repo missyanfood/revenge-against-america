@@ -127,10 +127,11 @@ g.check_fail()
 check("rescue does not save army", not g.alive)
 
 # 评级线 288/237（最优 339 x 85%/70%）
-check("grade high", sim.grade(288, 50, 50, 50, 50) == "根基已固")
-check("grade mid", sim.grade(237, 50, 50, 50, 50) == "勉强稳住")
-check("grade low", sim.grade(236, 50, 50, 50, 50) == "根基不稳")
-check("grade short-board", sim.grade(288, 50, 50, 50, 10) == "勉强稳住")
+check("grade high", sim.grade(337, 50, 50, 50, 50) == "根基已固")
+check("grade high-1", sim.grade(336, 50, 50, 50, 50) == "勉强稳住")
+check("grade mid", sim.grade(277, 50, 50, 50, 50) == "勉强稳住")
+check("grade low", sim.grade(276, 50, 50, 50, 50) == "根基不稳")
+check("grade short-board", sim.grade(337, 50, 50, 50, 10) == "勉强稳住")
 
 # 尾声：外交 >=32 全保，>=20 少一档，<20 到手又丢了
 g = fresh(army=80, diplo=40)
@@ -155,6 +156,51 @@ except ValueError:
 for strategy in sim.REASONABLE + ["no_cards", "random"]:
     r = sim.run_game(strategy, 7)
     check(f"smoke {strategy}", isinstance(r["survived"], bool))
+
+
+# ---- 行动随回合变化（复制第 1 关 v2.8）test_v25_turn_varying_actions
+check("mineral_smuggling locked before unlock", not sim.action_unlocked("mineral_smuggling", 38))
+check("mineral_smuggling unlock boundary", sim.action_unlocked("mineral_smuggling", 39))
+check("mineral_smuggling unlocked later", sim.action_unlocked("mineral_smuggling", 113))
+check("neutral_observers locked before unlock", not sim.action_unlocked("neutral_observers", 69))
+check("neutral_observers unlock boundary", sim.action_unlocked("neutral_observers", 70))
+check("neutral_observers unlocked later", sim.action_unlocked("neutral_observers", 113))
+check("un open before lock", sim.action_unlocked("un", 84))
+check("un lock boundary", not sim.action_unlocked("un", 85))
+check("un locked end", not sim.action_unlocked("un", 88))
+check("un reopen boundary", sim.action_unlocked("un", 89))
+check("raid_supply fx before window", sim.effective_fx("raid_supply", 99) == [3, -1, 2, -2])
+check("raid_supply fx boundary", sim.effective_fx("raid_supply", 100) == [2, -1, 2, -2])
+check("raid_supply fx after window", sim.effective_fx("raid_supply", 110) == [3, -1, 2, -2])
+check("raid_supply name before", sim.action_display_name("raid_supply", 99) == "袭扰美军补给线")
+check("raid_supply name in window", sim.action_display_name("raid_supply", 100) == "停战前袭扰")
+check("raid_supply name after", sim.action_display_name("raid_supply", 110) == "袭扰美军补给线")
+frozen = all(
+    sim.action_unlocked(a["id"], t) == (a["id"] not in sim.ACTION_UNLOCK_TURN)
+    and sim.effective_fx(a["id"], t) == list(a["fx"]) or a["id"] in ['industry']
+    for t in (1, 16) for cat in sim.ACTIONS.values() for a in cat
+    if a["id"] not in ['industry'])
+check("chapter1 frozen", frozen)
+check("card prereq never locked", all(
+    sim.action_unlocked(aid, t)
+    for aid in ['mobilize_north', 'mobilize_south', 'china', 'ambush_prep']
+    for t in range(1, 114)))
+check("each column >=3 options", all(
+    sum(1 for a in acts if sim.action_unlocked(a["id"], t)) >= 3
+    for t in range(1, 114) for acts in sim.ACTIONS.values()))
+check("mineral_smuggling weaker than industry", all(
+    x <= y for x, y in zip(sim.effective_fx("mineral_smuggling", 39),
+                           sim.effective_fx("industry", 39))))
+check("neutral_observers weaker than intel", all(
+    x <= y for x, y in zip(sim.effective_fx("neutral_observers", 70),
+                           sim.effective_fx("intel", 70))))
+g = fresh(21); g.turn = 85
+try:
+    g.play_turn({'internal': 'tax', 'military': 'drill', 'diplo': 'un'})
+    check("locked action raises", False)
+except ValueError:
+    check("locked action raises", True)
+check("chapter names", sim.chapter_of(1) == "开战与长津湖" and sim.chapter_of(113) == "破裂危机与停战")
 
 print()
 if FAILED:
