@@ -114,10 +114,11 @@ g = fresh(turn=10, army=-1)
 g.check_fail()
 check("rescue does not save army", not g.alive)
 
-check("grade high", sim.grade(246, 50, 50, 50, 50) == "根基已固")
-check("grade mid", sim.grade(203, 50, 50, 50, 50) == "勉强稳住")
-check("grade low", sim.grade(202, 50, 50, 50, 50) == "根基不稳")
-check("grade short-board", sim.grade(246, 50, 50, 50, 10) == "勉强稳住")
+check("grade high", sim.grade(327, 50, 50, 50, 50) == "根基已固")
+check("grade high-1", sim.grade(326, 50, 50, 50, 50) == "勉强稳住")
+check("grade mid", sim.grade(269, 50, 50, 50, 50) == "勉强稳住")
+check("grade low", sim.grade(268, 50, 50, 50, 50) == "根基不稳")
+check("grade short-board", sim.grade(327, 50, 50, 50, 10) == "勉强稳住")
 
 g = fresh(army=80, diplo=60)
 check("epilogue best", g.epilogue("capture") == ("大仇得报", 15))
@@ -139,6 +140,51 @@ except ValueError:
 for strategy in sim.REASONABLE + ["no_cards", "random"]:
     r = sim.run_game(strategy, 7)
     check(f"smoke {strategy}", isinstance(r["survived"], bool))
+
+
+# ---- 行动随回合变化（复制第 1 关 v2.8）test_v25_turn_varying_actions
+check("oil_smuggling locked before unlock", not sim.action_unlocked("oil_smuggling", 19))
+check("oil_smuggling unlock boundary", sim.action_unlocked("oil_smuggling", 20))
+check("oil_smuggling unlocked later", sim.action_unlocked("oil_smuggling", 97))
+check("gulf_merchants locked before unlock", not sim.action_unlocked("gulf_merchants", 39))
+check("gulf_merchants unlock boundary", sim.action_unlocked("gulf_merchants", 40))
+check("gulf_merchants unlocked later", sim.action_unlocked("gulf_merchants", 97))
+check("industry open before lock", sim.action_unlocked("industry", 79))
+check("industry lock boundary", not sim.action_unlocked("industry", 80))
+check("industry locked end", not sim.action_unlocked("industry", 83))
+check("industry reopen boundary", sim.action_unlocked("industry", 84))
+check("drill fx before window", sim.effective_fx("drill", 71) == [-3, 0, 4, 0])
+check("drill fx boundary", sim.effective_fx("drill", 72) == [-4, 0, 4, 0])
+check("drill fx after window", sim.effective_fx("drill", 82) == [-3, 0, 4, 0])
+check("drill name before", sim.action_display_name("drill", 71) == "整训正规军")
+check("drill name in window", sim.action_display_name("drill", 72) == "制裁下整训")
+check("drill name after", sim.action_display_name("drill", 82) == "整训正规军")
+frozen = all(
+    sim.action_unlocked(a["id"], t) == (a["id"] not in sim.ACTION_UNLOCK_TURN)
+    and sim.effective_fx(a["id"], t) == list(a["fx"]) or a["id"] in ['industry']
+    for t in (1, 19) for cat in sim.ACTIONS.values() for a in cat
+    if a["id"] not in ['industry'])
+check("chapter1 frozen", frozen)
+check("card prereq never locked", all(
+    sim.action_unlocked(aid, t)
+    for aid in ['mobilize_north', 'mobilize_south', 'arab', 'oil_prep']
+    for t in range(1, 98)))
+check("each column >=3 options", all(
+    sum(1 for a in acts if sim.action_unlocked(a["id"], t)) >= 3
+    for t in range(1, 98) for acts in sim.ACTIONS.values()))
+check("oil_smuggling weaker than industry", all(
+    x <= y for x, y in zip(sim.effective_fx("oil_smuggling", 20),
+                           sim.effective_fx("industry", 20))))
+check("gulf_merchants weaker than intel", all(
+    x <= y for x, y in zip(sim.effective_fx("gulf_merchants", 40),
+                           sim.effective_fx("intel", 40))))
+g = fresh(21); g.turn = 80
+try:
+    g.play_turn({'internal': 'industry', 'military': 'drill', 'diplo': 'negotiate'})
+    check("locked action raises", False)
+except ValueError:
+    check("locked action raises", True)
+check("chapter names", sim.chapter_of(1) == "两伊战后与准备" and sim.chapter_of(97) == "入侵、制裁、空袭与停火")
 
 print()
 if FAILED:
