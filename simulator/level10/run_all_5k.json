@@ -1,0 +1,480 @@
+{
+  "games_per_strategy": 9375,
+  "total_games": 75000,
+  "seed": 0,
+  "strategies": [
+    {
+      "strategy": "balanced",
+      "games": 9375,
+      "survived": 3468,
+      "survival_rate": 0.3699,
+      "death_causes": {
+        "people_collapse": 4443,
+        "bankrupt": 1052,
+        "diplo_collapse": 318,
+        "government_collapse": 79,
+        "army_collapse": 15
+      },
+      "median_death_turn": 100,
+      "card_rates": {
+        "trail": 0.9934,
+        "airdef": 0.9919,
+        "tet": 0.9926
+      },
+      "card_rates_survivors": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 1.0
+      },
+      "actions_in_survivors": [
+        "antiwar_congress",
+        "china",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mekong_smuggling",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "offensive_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 118.7,
+      "survivor_total_max": 252,
+      "survivor_final_mean": {
+        "money": 15.7,
+        "people": 20.2,
+        "army": 50.0,
+        "diplo": 32.8
+      },
+      "rescue_rate": 0.7127,
+      "epilogue_grades": {
+        "全身而退": 885,
+        "留了个念想": 1405,
+        "到手又丢了": 674,
+        "俘获主力": 446,
+        "大仇得报": 58
+      }
+    },
+    {
+      "strategy": "trail_first",
+      "games": 9375,
+      "survived": 3566,
+      "survival_rate": 0.3804,
+      "death_causes": {
+        "people_collapse": 3015,
+        "bankrupt": 2472,
+        "government_collapse": 97,
+        "diplo_collapse": 210,
+        "army_collapse": 15
+      },
+      "median_death_turn": 99,
+      "card_rates": {
+        "trail": 0.9917,
+        "airdef": 0.9898,
+        "tet": 0.9909
+      },
+      "card_rates_survivors": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 1.0
+      },
+      "actions_in_survivors": [
+        "antiwar_congress",
+        "china",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "offensive_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 16,
+      "survivor_total_mean": 123.4,
+      "survivor_total_max": 241,
+      "survivor_final_mean": {
+        "money": 14.7,
+        "people": 22.8,
+        "army": 50.4,
+        "diplo": 35.4
+      },
+      "rescue_rate": 0.7372,
+      "epilogue_grades": {
+        "全身而退": 830,
+        "留了个念想": 1528,
+        "俘获主力": 582,
+        "大仇得报": 66,
+        "到手又丢了": 560
+      }
+    },
+    {
+      "strategy": "front_fortress",
+      "games": 9375,
+      "survived": 2479,
+      "survival_rate": 0.2644,
+      "death_causes": {
+        "people_collapse": 5820,
+        "diplo_collapse": 728,
+        "bankrupt": 224,
+        "government_collapse": 92,
+        "army_collapse": 32
+      },
+      "median_death_turn": 101.0,
+      "card_rates": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 0.0
+      },
+      "card_rates_survivors": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 0.0
+      },
+      "actions_in_survivors": [
+        "antiwar_congress",
+        "china",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mekong_smuggling",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "offensive_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 107.1,
+      "survivor_total_max": 210,
+      "survivor_final_mean": {
+        "money": 16.4,
+        "people": 15.6,
+        "army": 52.3,
+        "diplo": 22.7
+      },
+      "rescue_rate": 0.7001,
+      "epilogue_grades": {
+        "留了个念想": 709,
+        "到手又丢了": 1106,
+        "全身而退": 489,
+        "俘获主力": 167,
+        "大仇得报": 8
+      }
+    },
+    {
+      "strategy": "tech_rush",
+      "games": 9375,
+      "survived": 2709,
+      "survival_rate": 0.289,
+      "death_causes": {
+        "people_collapse": 5896,
+        "diplo_collapse": 492,
+        "bankrupt": 211,
+        "government_collapse": 51,
+        "army_collapse": 16
+      },
+      "median_death_turn": 102.0,
+      "card_rates": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 0.0
+      },
+      "card_rates_survivors": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 0.0
+      },
+      "actions_in_survivors": [
+        "antiwar_congress",
+        "china",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "offensive_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 16,
+      "survivor_total_mean": 112.4,
+      "survivor_total_max": 213,
+      "survivor_final_mean": {
+        "money": 16.6,
+        "people": 16.4,
+        "army": 54.7,
+        "diplo": 24.7
+      },
+      "rescue_rate": 0.7013,
+      "epilogue_grades": {
+        "到手又丢了": 1128,
+        "留了个念想": 898,
+        "全身而退": 417,
+        "俘获主力": 248,
+        "大仇得报": 18
+      }
+    },
+    {
+      "strategy": "people_first",
+      "games": 9375,
+      "survived": 3821,
+      "survival_rate": 0.4076,
+      "death_causes": {
+        "people_collapse": 3301,
+        "diplo_collapse": 662,
+        "bankrupt": 1238,
+        "government_collapse": 300,
+        "army_collapse": 53
+      },
+      "median_death_turn": 100.0,
+      "card_rates": {
+        "trail": 0.9953,
+        "airdef": 0.9943,
+        "tet": 0.9945
+      },
+      "card_rates_survivors": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 1.0
+      },
+      "actions_in_survivors": [
+        "antiwar_congress",
+        "china",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mekong_smuggling",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "offensive_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 112.5,
+      "survivor_total_max": 205,
+      "survivor_final_mean": {
+        "money": 15.6,
+        "people": 22.6,
+        "army": 45.8,
+        "diplo": 28.5
+      },
+      "rescue_rate": 0.6337,
+      "epilogue_grades": {
+        "全身而退": 1297,
+        "到手又丢了": 886,
+        "俘获主力": 288,
+        "留了个念想": 1329,
+        "大仇得报": 21
+      }
+    },
+    {
+      "strategy": "army_rush",
+      "games": 9375,
+      "survived": 1503,
+      "survival_rate": 0.1603,
+      "death_causes": {
+        "people_collapse": 6641,
+        "bankrupt": 778,
+        "diplo_collapse": 444,
+        "government_collapse": 7,
+        "army_collapse": 2
+      },
+      "median_death_turn": 98.0,
+      "card_rates": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 0.0
+      },
+      "card_rates_survivors": {
+        "trail": 1.0,
+        "airdef": 1.0,
+        "tet": 0.0
+      },
+      "actions_in_survivors": [
+        "antiwar_congress",
+        "china",
+        "drill",
+        "fortify",
+        "industry",
+        "intel",
+        "mekong_smuggling",
+        "mobilize_north",
+        "mobilize_south",
+        "negotiate",
+        "offensive_prep",
+        "raid_supply",
+        "relief",
+        "soviet",
+        "tax",
+        "un",
+        "upgrade"
+      ],
+      "action_count_in_survivors": 17,
+      "survivor_total_mean": 110.5,
+      "survivor_total_max": 183,
+      "survivor_final_mean": {
+        "money": 14.7,
+        "people": 13.8,
+        "army": 57.9,
+        "diplo": 24.2
+      },
+      "rescue_rate": 0.8427,
+      "epilogue_grades": {
+        "留了个念想": 538,
+        "到手又丢了": 671,
+        "大仇得报": 13,
+        "俘获主力": 141,
+        "全身而退": 140
+      }
+    },
+    {
+      "strategy": "no_cards",
+      "games": 9375,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "army_collapse": 2526,
+        "government_collapse": 182,
+        "people_collapse": 6268,
+        "bankrupt": 399
+      },
+      "median_death_turn": 40,
+      "card_rates": {
+        "trail": 0.0,
+        "airdef": 0.0,
+        "tet": 0.0
+      },
+      "card_rates_survivors": {
+        "trail": null,
+        "airdef": null,
+        "tet": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.7897,
+      "epilogue_grades": {}
+    },
+    {
+      "strategy": "random",
+      "games": 9375,
+      "survived": 0,
+      "survival_rate": 0.0,
+      "death_causes": {
+        "bankrupt": 8440,
+        "surrendered": 935
+      },
+      "median_death_turn": 5,
+      "card_rates": {
+        "trail": 0.2479,
+        "airdef": 0.0007,
+        "tet": 0.0077
+      },
+      "card_rates_survivors": {
+        "trail": null,
+        "airdef": null,
+        "tet": null
+      },
+      "actions_in_survivors": [],
+      "action_count_in_survivors": 0,
+      "survivor_total_mean": null,
+      "survivor_total_max": null,
+      "survivor_final_mean": null,
+      "rescue_rate": 0.9009,
+      "epilogue_grades": {}
+    }
+  ],
+  "reasonable_aggregate": {
+    "strategies": [
+      "balanced",
+      "trail_first",
+      "front_fortress",
+      "tech_rush",
+      "people_first",
+      "army_rush"
+    ],
+    "games": 56250,
+    "survived": 17546,
+    "survival_rate": 0.3119,
+    "card_rates": {
+      "trail": 0.9967,
+      "airdef": 0.996,
+      "tet": 0.4963
+    },
+    "actions_in_survivors": [
+      "antiwar_congress",
+      "china",
+      "drill",
+      "fortify",
+      "industry",
+      "intel",
+      "mekong_smuggling",
+      "mobilize_north",
+      "mobilize_south",
+      "negotiate",
+      "offensive_prep",
+      "raid_supply",
+      "relief",
+      "soviet",
+      "tax",
+      "un",
+      "upgrade"
+    ],
+    "survivor_action_usage": {
+      "antiwar_congress": 778,
+      "china": 136237,
+      "drill": 433343,
+      "fortify": 48768,
+      "industry": 130963,
+      "intel": 62915,
+      "mekong_smuggling": 8,
+      "mobilize_north": 23351,
+      "mobilize_south": 27183,
+      "negotiate": 1456498,
+      "offensive_prep": 36759,
+      "raid_supply": 1387592,
+      "relief": 661309,
+      "soviet": 172517,
+      "tax": 1122338,
+      "un": 136207,
+      "upgrade": 58690
+    },
+    "action_count_in_survivors": 17
+  }
+}

@@ -51,6 +51,7 @@ ACTIONS = {
         {"id": "mobilize_north", "name": "动员北方各省",     "fx": (-3, -1, 4, 0)},
         {"id": "mobilize_south", "name": "动员南方解放区",   "fx": (-4, 1, 3, 0)},
         {"id": "industry",       "name": "战时工业与出口",   "fx": (6, 0, 0, -1)},
+        {"id": "mekong_smuggling", "name": "湄公河走私", "fx": (1, -3, 0, -3)},  # 新增 T45 解锁
     ],
     "military": [
         {"id": "drill",       "name": "整训人民军",       "fx": (-3, 0, 4, 0)},
@@ -65,6 +66,7 @@ ACTIONS = {
         {"id": "negotiate",  "name": "停战谈判试探",     "fx": (2, -1, 0, 3)},
         {"id": "un",         "name": "国际舆论与反战运动",     "fx": (-3, 1, 0, 2)},
         {"id": "intel",      "name": "情报网",           "fx": (-3, 0, 1, 2)},
+        {"id": "antiwar_congress", "name": "联络反战议员", "fx": (-4, 0, 0, 1)},  # 新增 T75 解锁
     ],
 }
 ACTION_BY_ID = {a["id"]: a for cat in ACTIONS.values() for a in cat}
@@ -83,6 +85,64 @@ CARD_NAMES = {
     "airdef": "苏联防空网",
     "tet": "春节攻势（隐藏牌）",
 }
+
+# ------------------------------------------------- 行动随回合变化（复制第 1 关 v2.8）
+CHAPTERS = [
+    (1, 10, "开局与增兵"),
+    (11, 44, "拉锯与轰炸升级"),
+    (45, 74, "轰炸升级与反战运动"),
+    (75, 99, "反战运动与溪山"),
+    (100, 112, "春节前清剿与春节攻势"),
+]
+ACTION_UNLOCK_TURN = {
+    "mekong_smuggling": 45,  # 轰炸升级后湄公河走私兴起
+    "antiwar_congress": 75,  # 反战运动高涨期，美国反战议员成为外交后备
+}
+ACTION_LOCK_WINDOWS = {
+    "un": (90, 91),  # 溪山围困期国际舆论渠道被切断
+}
+ACTION_FX_WINDOWS = {
+    "raid_supply": (45, 54, 3, -1),  # 轰炸升级期美军护航加强，袭扰引发外交抗议加剧,
+}
+ACTION_RENAME_WINDOWS = {
+    "raid_supply": (45, 54, "袭扰美军护航队"),
+}
+
+
+def chapter_of(turn):
+    for lo, hi, name in CHAPTERS:
+        if lo <= turn <= hi:
+            return name
+    return ""
+
+
+def action_unlocked(action_id, turn, state=None):
+    unlock = ACTION_UNLOCK_TURN.get(action_id)
+    if unlock is not None and turn < unlock:
+        return False
+    lock = ACTION_LOCK_WINDOWS.get(action_id)
+    if lock is not None and lock[0] <= turn <= lock[1]:
+        return False
+    return True
+
+
+def action_display_name(action_id, turn):
+    rename = ACTION_RENAME_WINDOWS.get(action_id)
+    if rename is not None and rename[0] <= turn <= rename[1]:
+        return rename[2]
+    return ACTION_BY_ID[action_id]["name"]
+
+
+def effective_fx(action_id, turn):
+    """返回基础 fx 的副本再改窗口差额（一个数字）。"""
+    fx = list(ACTION_BY_ID[action_id]["fx"])
+    if action_id == "industry" and turn >= 4:
+        fx[0] = 3  # 基线规则（非本次改动）
+    window = ACTION_FX_WINDOWS.get(action_id)
+    if window is not None and window[0] <= turn <= window[1]:
+        fx[window[2]] += window[3]
+    return fx
+
 
 
 def turn_date(turn):
@@ -338,11 +398,10 @@ class Game:
             aid = picks[cat]
             if ACTION_CATEGORY.get(aid) != cat:
                 raise ValueError(f"turn {self.turn}: {aid} is not a {cat} action")
+            if not action_unlocked(aid, self.turn, self):
+                raise ValueError(f"turn {self.turn}: {aid} is locked")
             self.action_counts[aid] += 1
-            fx = list(ACTION_BY_ID[aid]["fx"])
-            # 滚雷轰炸后（T4 起）工业收益下降
-            if aid == "industry" and self.turn >= 4:
-                fx[0] = 3
+            fx = effective_fx(aid, self.turn)
             if aid == "upgrade" and self.tech >= TECH_MAX:
                 fx = [-3, 0, 3, 0]
             self.apply(tuple(fx))
@@ -412,7 +471,7 @@ class Game:
         return (grade, score)
 
 
-def grade(total, money, people, army, diplo, lines=(258, 212)):
+def grade(total, money, people, army, diplo, lines=(327, 269)):
     """评级线按系列方法定：低噪声近最优最高合计的 85%/70%。
     lines 在平衡验证后填入。短板只降一档。"""
     hi, lo = lines
@@ -455,9 +514,9 @@ def choose_actions(game, persona, rng):
     for cat, acts in ACTIONS.items():
         best, best_score = None, None
         for a in acts:
-            fx = list(a["fx"])
-            if a["id"] == "industry" and game.turn >= 4:
-                fx[0] = 3
+            if not action_unlocked(a["id"], game.turn, game):
+                continue
+            fx = effective_fx(a["id"], game.turn)
             if a["id"] == "upgrade" and game.tech >= TECH_MAX:
                 fx = [-3, 0, 3, 0]
             score = sum(weights[i] * fx[i] for i in range(4))
@@ -495,8 +554,9 @@ def run_game(strategy, seed):
     game = Game(rng)
     while game.alive and game.turn <= NUM_TURNS:
         if strategy == "random":
-            picks = {cat: rng.choice(acts)["id"]
-                     for cat, acts in ACTIONS.items()}
+            picks = {cat: rng.choice(
+                [a for a in acts if action_unlocked(a["id"], game.turn, game)])["id"]
+                for cat, acts in ACTIONS.items()}
             for card in ("trail", "airdef", "tet"):
                 if game.card_ready(card) and rng.random() < 0.5:
                     game.play_card(card)
@@ -529,8 +589,9 @@ def run_game(strategy, seed):
     return result
 
 
-def summarize(strategy, games, seed0):
-    results = [run_game(strategy, seed0 + i) for i in range(games)]
+def summarize(strategy, games, seed0, results=None):
+    if results is None:
+        results = [run_game(strategy, seed0 + i) for i in range(games)]
     survivors = [r for r in results if r["survived"]]
     deaths = [r for r in results if not r["survived"]]
     surv_actions = Counter()
